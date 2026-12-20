@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Televizor retro</title>
-<meta name="claude:search" content="Un mini televizor vechi cu tub catodic, din lemn, care funcționează în browser. Pornești aparatul, rotești butoanele de canal și volum, reglezi antena și poți reda propriul fișier video pe ecranul curbat cu linii de scanare și purici. Are bare de test, teletext, un desen animat cu apus la mare și un canal liber cu zgomot.">
+<meta name="claude:search" content="Un mini televizor vechi cu tub catodic, din lemn, care funcționează în browser. Pornești aparatul, rotești butoanele de canal și volum, reglezi antena și te uiți la playlisturi și clipuri de pe YouTube pe ecranul curbat cu linii de scanare și purici. Are bare de test, teletext, un desen animat cu apus la mare și un canal liber cu zgomot.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=VT323&family=Righteous&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
@@ -13,8 +13,8 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 h1{font:400 clamp(32px,6vw,48px)/1.05 Righteous,system-ui,sans-serif;margin:0}
-button,label.btn{font:600 16px Rubik,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;background:#3a2a20;color:var(--ink)}
-button:focus-visible,label.btn:focus-within,.knob:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+button{font:600 16px Rubik,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;background:#3a2a20;color:var(--ink)}
+button:focus-visible,.knob:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -51,9 +51,9 @@ header p{color:var(--mut);margin:10px auto 0;max-width:60ch}
 .pic{position:absolute;inset:0;opacity:0;filter:contrast(1.08) saturate(1.15)}
 .pic>*{position:absolute;inset:0;width:100%;height:100%;display:block;border:0}
 #scr{filter:blur(.35px)}
-#ytw{visibility:hidden;pointer-events:none}
-#ytw.vis{visibility:visible}
-#ytw iframe{width:100%;height:100%;border:0;pointer-events:none}
+#ytw{pointer-events:none}
+#ytw iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;visibility:hidden}
+#ytw iframe.vis{visibility:visible}
 #nzc{pointer-events:none}
 .glass.on .pic{opacity:1}
 .glass.turnon .pic{animation:ton .7s ease-out}
@@ -119,7 +119,7 @@ header p{color:var(--mut);margin:10px auto 0;max-width:60ch}
   <div class="cab"><i class="screw s1"></i><i class="screw s2"></i><i class="screw s3"></i><i class="screw s4"></i>
    <div class="bezel">
     <div class="glass" id="glass" title="Clic pe ecran: pauză / redare video">
-     <div class="pic"><canvas id="scr" width="640" height="480"></canvas><div id="ytw"><div id="yt"></div></div><canvas id="nzc" width="640" height="480"></canvas></div>
+     <div class="pic"><canvas id="scr" width="640" height="480"></canvas><div id="ytw"></div><canvas id="nzc" width="640" height="480"></canvas></div>
      <div class="fx"></div>
      <div class="osd" id="osd"></div>
     </div>
@@ -140,14 +140,12 @@ header p{color:var(--mut);margin:10px auto 0;max-width:60ch}
 <style>
 .ctrl{display:grid;gap:18px;margin:26px auto 0;max-width:680px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
-.btn.main{background:var(--acc);color:#2a140a}
 #bpwr.onb{background:#5a2a1c}
 .chs button{width:48px;padding:0;justify-content:center;font:400 24px VT323,monospace}
 .chs button.act{background:var(--ph);color:#0d2412}
 .ant-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:#261a14;border-radius:14px;padding:12px 16px}
 .ant-r small{color:var(--mut);font-size:14px}
 input[type=range]{width:100%;accent-color:var(--acc);height:44px}
-#fname{color:var(--mut);font-size:14px;text-align:center;margin:0}
 #now{color:var(--ph);font:20px/1.2 VT323,monospace;text-align:center;margin:0}
 button:disabled{opacity:.4;cursor:default}
 .keys{color:var(--mut);font-size:14px;text-align:center;margin:0}
@@ -167,14 +165,11 @@ html{overflow-y:scroll}
 </style>
 <section class="ctrl">
  <div class="row">
-  <label class="btn main">Video pe CH4<input type="file" id="file0" accept="video/*" hidden></label>
-  <label class="btn main">Video pe CH5<input type="file" id="file1" accept="video/*" hidden></label>
   <button id="bpwr">Pornește</button>
   <button id="bang">Bate în televizor</button>
  </div>
  <div class="row"><button id="prevc">◀ Clipul anterior</button><button id="nextc">Clipul următor ▶</button></div>
- <p id="now">Canalele 1, 2 și 3 sunt playlisturile tale de YouTube.</p>
- <p id="fname">Canalele 4 și 5: câte un video de pe dispozitivul tău (rămâne la tine, nu se trimite nicăieri). Poți să-l și tragi direct pe ecran.</p>
+ <p id="now">Canalele 1, 2 și 3 sunt playlisturile tale de YouTube, iar canalele 4 și 5 câte un clip.</p>
  <div class="row chs" id="chs" aria-label="Canale"></div>
  <div class="ant-r">
   <strong>Antenă</strong>
@@ -195,10 +190,13 @@ html{overflow-y:scroll}
 <script>
 {
 // ====== SETĂRI: schimbă aici numele sau ID-urile playlisturilor ======
+// id = playlist YouTube; video = un singur clip YouTube (se reia când se termină)
 const PLAYLISTS=[
  {name:'PLAYLIST 1',id:'PLToQtMHGzmM0TTzBSVOfxrU-pgAZm6nlK'},
  {name:'PLAYLIST 2',id:'PLToQtMHGzmM1kIBATNVWiSNv_OrO4RGa4'},
- {name:'PLAYLIST 3',id:'PLRcHmntfmJ8B5eUO9b-J_fSWF5tPjnSWB'}
+ {name:'PLAYLIST 3',id:'PLRcHmntfmJ8B5eUO9b-J_fSWF5tPjnSWB'},
+ {name:'CLIP 1',video:'u0LpBT1UTPE'},
+ {name:'CLIP 2',video:'h-AEPFNIJFc'}
 ];
 // =====================================================================
 
@@ -208,38 +206,22 @@ const nzc=$('nzc'),zx=nzc.getContext('2d');
 const buf=document.createElement('canvas');buf.width=W;buf.height=H;const b=buf.getContext('2d');
 const nz=document.createElement('canvas');nz.width=160;nz.height=120;const nx=nz.getContext('2d');const nd=nx.createImageData(160,120);const n32=new Uint32Array(nd.data.buffer);
 const sm=document.createElement('canvas');sm.width=sm.height=1;const sx=sm.getContext('2d',{willReadFrequently:true});
-// cele două „casete”: câte un fișier video de pe dispozitiv pentru fiecare canal video
-const TAPES=[0,1].map(()=>{const v=document.createElement('video');v.loop=true;v.playsInline=true;v.preload='auto';return {v,name:'',paused:false}});
 let on=false,ch=1,vol=.5,sig=1,burst=0,ac=null,master,ng,tg,frame=0,osdT=0,roll=0,noiseLvl=0;
-let yt=null,ytReady=false,ytCur=-1,ytPaused=false;const ytPos=PLAYLISTS.map(()=>({i:0,t:0}));
+// yt = playerul canalului curent; fiecare canal YouTube are playerul lui, creat la prima vizită
+let yt=null,ytApi=false,ytReady=false,ytCur=-1,ytPaused=false;const ytP=[];
 
 const black=()=>{b.fillStyle='#000';b.fillRect(0,0,W,H)};
 const CH=[
  ...PLAYLISTS.map(p=>({name:p.name,yt:true,draw:black})),
- ...TAPES.map((p,i)=>({name:'VIDEO '+(i+1),tape:p,draw:()=>drVideo(p)})),
  {name:'BARE DE TEST',draw:drBars},
  {name:'APUS LA MARE',draw:drSea},
  {name:'TELETEXT',draw:drText},
  {name:'CANAL LIBER',draw:black}
 ];
-const N=CH.length,STATIC=N,VID=PLAYLISTS.length+1,BARS=VID+TAPES.length;
+const N=CH.length,STATIC=N,BARS=PLAYLISTS.length+1;
 $('kch').setAttribute('aria-valuemax',N);
 
 function center(txt,y,size){b.font=size+'px VT323';b.textAlign='center';b.fillText(txt,W/2,y)}
-
-function drVideo(p){
- const vid=p.v;
- if(p.name&&vid.readyState>=2&&vid.videoWidth){
-  black();
-  const r=Math.min(W/vid.videoWidth,H/vid.videoHeight),w=vid.videoWidth*r,h=vid.videoHeight*r;
-  b.drawImage(vid,(W-w)/2,(H-h)/2,w,h);
-  if(vid.paused){b.fillStyle='rgba(0,0,0,.35)';b.fillRect(0,0,W,H);b.fillStyle='#7dff9a';center('II  PAUZĂ',H/2+20,64)}
- }else{
-  b.fillStyle='#1634b8';b.fillRect(0,0,W,H);b.fillStyle='#fff';
-  center('VIDEO '+(TAPES.indexOf(p)+1),170,72);center('Nicio casetă introdusă',250,38);
-  center(`Apasă „Video pe CH${VID+TAPES.indexOf(p)}”`,305,34);center('sau trage un fișier pe ecran',345,34);
- }
-}
 
 const bars=['#c0c0c0','#c0c000','#00c0c0','#00c000','#c000c0','#c00000','#0000c0'];
 const rev=['#0000c0','#131313','#c000c0','#131313','#00c0c0','#131313','#c0c0c0'];
@@ -281,8 +263,8 @@ function drText(){
  row(0,`P100 RETROTEXT ${d.toLocaleDateString('ro-RO',{weekday:'short',day:'2-digit',month:'short'})} ${d.toLocaleTimeString('ro-RO')}`,'#ff0');
  b.fillStyle='#0018c0';b.fillRect(0,lh*2+4,W,lh*3.2);b.fillStyle='#ff0';b.font=lh*2.8+'px VT323';b.fillText('RETROVIZOR',16,lh*2+6);
  row(6.2,'PROGRAMUL DE AZI','#fff');
- CH.forEach((c,i)=>row(7.6+i*1.1,`${100+i+1}  CH${i+1}  ${c.name}`,COLS[i%COLS.length]));
- const k=7.8+N*1.1;
+ CH.forEach((c,i)=>row(7.6+i,`${100+i+1}  CH${i+1}  ${c.name}`,COLS[i%COLS.length]));
+ const k=7.8+N;
  row(k,'TASTE','#fff');
  ['P  pornit / oprit    SUS/JOS  canal','+ / -  volum    SPAȚIU  pauză','N / B  clipul următor / anterior'].forEach((t,i)=>row(k+1.4+i*1.25,t,'#0ff'));
  row(22.8,'Index 100   Video 101   Ajutor 104','#000','#0ff');
@@ -314,7 +296,6 @@ function loop(t){
  noise(n);
  if(ac){ng.gain.setTargetAtTime(n*.3,ac.currentTime,.03);tg.gain.setTargetAtTime(ch===BARS?.05:0,ac.currentTime,.03)}
  const lv=Math.max(0,Math.min(1,vol*(1-n*.7)));
- TAPES.forEach(p=>p.v.volume=lv);
  if(frame%10===0&&ytReady&&ytCur>=0)try{yt.setVolume(Math.round(lv*100))}catch(e){}
  if(frame%8===0){
   if(C.yt)$('stage').style.setProperty('--glow','rgb(130 160 255 / .35)');
@@ -341,35 +322,44 @@ function thunk(){
 }
 
 // ---------- YouTube ----------
-window.onYouTubeIframeAPIReady=()=>{
- yt=new YT.Player('yt',{width:'100%',height:'100%',
-  playerVars:{controls:0,disablekb:1,rel:0,playsinline:1,iv_load_policy:3,fs:0,origin:location.origin},
+window.onYouTubeIframeAPIReady=()=>{ytApi=true;player(0);syncYT()};
+function player(k){
+ if(ytP[k])return ytP[k];
+ const L=PLAYLISTS[k],p=ytP[k]={ready:false},d=document.createElement('div');$('ytw').append(d);
+ p.y=new YT.Player(d,{width:'100%',height:'100%',...(L.video&&{videoId:L.video}),
+  playerVars:{controls:0,disablekb:1,rel:0,playsinline:1,iv_load_policy:3,fs:0,origin:location.origin,...(L.id&&{listType:'playlist',list:L.id})},
   events:{
-   onReady:()=>{ytReady=true;syncYT()},
-   onStateChange:e=>{if(e.data===1){if(ytCur<0){yt.pauseVideo();return}ytPaused=false;showTitle()}},
-   onError:()=>{try{yt.nextVideo()}catch(e){}}
+   onReady:()=>{p.ready=true;syncYT()},
+   onStateChange:e=>{
+    if(e.data===1){if(ytCur!==k){p.y.pauseVideo();return}ytPaused=false;showTitle()}
+    else if(e.data===0&&L.video&&ytCur===k){p.y.seekTo(0);p.y.playVideo()}},
+   onError:()=>{if(L.video){if(ytCur===k)$('now').textContent=`CH${ch} · Clipul nu poate fi redat aici.`}else if(ytCur===k)try{p.y.nextVideo()}catch(e){}}
   }});
-};
-function savePos(k){try{ytPos[k]={i:yt.getPlaylistIndex()||0,t:yt.getCurrentTime()||0}}catch(e){}}
+ return p;
+}
 function syncYT(){
  const k=on&&CH[ch-1].yt?ch-1:-1;
- $('ytw').classList.toggle('vis',k>=0);
- $('prevc').disabled=$('nextc').disabled=k<0;
+ $('prevc').disabled=$('nextc').disabled=k<0||!!PLAYLISTS[k].video;
  if(k<0)$('now').textContent=on?`CH${ch} · ${CH[ch-1].name}`:'Televizorul e oprit.';
- if(!ytReady){if(k>=0)$('now').textContent='Se încarcă YouTube…';return}
- if(ytCur>=0&&ytCur!==k){savePos(ytCur);try{yt.pauseVideo()}catch(e){}ytCur=-1}
- if(k<0)return;
- if(ytCur!==k){ytCur=k;ytPaused=false;$('now').textContent='Se caută semnalul…';
-  yt.loadPlaylist({list:PLAYLISTS[k].id,listType:'playlist',index:ytPos[k].i,startSeconds:ytPos[k].t});}
- else if(!ytPaused)yt.playVideo();
+ if(!ytApi){if(k>=0)$('now').textContent='Se încarcă YouTube…';return}
+ if(ytCur!==k){
+  if(ytReady)try{yt.pauseVideo()}catch(e){}
+  ytCur=k;ytPaused=false;
+  if(k>=0)$('now').textContent='Se caută semnalul…';
+ }
+ const p=k<0?null:player(k);
+ yt=p&&p.y;ytReady=!!p&&p.ready;
+ ytP.forEach((x,n)=>{if(x.ready)x.y.getIframe().classList.toggle('vis',n===k)});
+ if(!ytReady)return;
  yt.setVolume(Math.round(vol*100));
+ if(!ytPaused)yt.playVideo();
 }
 function showTitle(){
  try{const t=yt.getVideoData().title||'';const i=yt.getPlaylistIndex()+1,n=(yt.getPlaylist()||[]).length;
-  $('now').textContent=`CH${ch} · ${i}/${n} · ${t}`;if(on)osd(false,t)}catch(e){}
+  $('now').textContent=PLAYLISTS[ytCur].video?`CH${ch} · ${t}`:`CH${ch} · ${i}/${n} · ${t}`;if(on)osd(false,t)}catch(e){}
 }
 function clip(d){
- if(!ytReady||ytCur<0)return;burst=performance.now()+300;ytPaused=false;
+ if(!ytReady||ytCur<0||PLAYLISTS[ytCur].video)return;burst=performance.now()+300;ytPaused=false;
  d>0?yt.nextVideo():yt.previousVideo();
 }
 // ------------------------------
@@ -381,18 +371,17 @@ function power(v=!on){
  else{gl.classList.add('turnoff');setTimeout(()=>{if(!on)gl.classList.remove('on')},560);
   if(ac){ng.gain.setTargetAtTime(0,ac.currentTime,.02);tg.gain.setTargetAtTime(0,ac.currentTime,.02)}
   $('stage').style.setProperty('--glow','transparent')}
- syncVid();syncYT();
+ syncYT();
  $('led').classList.toggle('lit',on);$('pwr').setAttribute('aria-pressed',on);
  $('bpwr').textContent=on?'Oprește':'Pornește';$('bpwr').classList.toggle('onb',on);
 }
 
-function syncVid(){TAPES.forEach(p=>{if(on&&CH[ch-1].tape===p&&p.name&&!p.paused)p.v.play().catch(()=>{});else p.v.pause()})}
 
 function setCh(n){
  ch=((n-1)%N+N)%N+1;burst=performance.now()+380;
  $('kch').style.setProperty('--r',(ch-1)*(270/(N-1))-135+'deg');$('kch').setAttribute('aria-valuenow',ch);
  document.querySelectorAll('#chs button').forEach((x,i)=>x.classList.toggle('act',i===ch-1));
- if(on)osd();syncVid();syncYT();
+ if(on)osd();syncYT();
 }
 function setVol(v,show=true){
  vol=Math.min(1,Math.max(0,v));
@@ -431,24 +420,8 @@ let acc=0;
 knob($('kch'),dy=>{acc+=dy;if(acc>28){setCh(ch+1);acc=0}else if(acc<-28){setCh(ch-1);acc=0}},d=>{if(!on)power(true);setCh(ch+d)});
 knob($('kvol'),dy=>setVol(vol+dy/160),(d,click)=>{if(!click)setVol(vol+d*.08)});
 
-function insert(p,url,name){
- if(p.v.src)URL.revokeObjectURL(p.v.src);
- p.v.src=url;p.name=name;p.paused=false;
- $('fname').textContent=TAPES.map((x,i)=>x.name&&`Canalul ${VID+i}: ${x.name}`).filter(Boolean).join(' · ');
-}
-// doar pe calculatorul tău: dacă serverul local oferă casete.json ([{name,url},…]), canalele video pornesc cu acele fișiere
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))
- fetch('casete.json').then(x=>x.ok?x.json():[]).then(l=>{TAPES.forEach((p,i)=>{if(l[i]&&!p.name)insert(p,l[i].url,l[i].name)});syncVid()}).catch(()=>{});
-function load(f,k){
- if(!f||!/^video\//.test(f.type))return;
- // fișier tras pe ecran: canalul video curent, altfel primul canal video liber
- if(k==null){k=TAPES.indexOf(CH[ch-1].tape);if(k<0)k=Math.max(0,TAPES.findIndex(p=>!p.name))}
- insert(TAPES[k],URL.createObjectURL(f),f.name);
- if(!on)power(true);setCh(VID+k);
-}
 function togglePause(){
  if(CH[ch-1].yt&&ytReady&&ytCur>=0){if(yt.getPlayerState()===1){ytPaused=true;yt.pauseVideo()}else{ytPaused=false;yt.playVideo()}}
- else if(CH[ch-1].tape?.name){const p=CH[ch-1].tape;p.paused=!p.v.paused;syncVid()}
 }
 
 function dial(id,labels,ang){const d=$(id).parentElement;labels.forEach((t,i)=>{const s=document.createElement('span');s.className='tk';s.textContent=t;s.style.setProperty('--a',ang(i)+'deg');d.append(s)})}
@@ -462,7 +435,6 @@ $('prevc').addEventListener('click',()=>clip(-1));
 $('nextc').addEventListener('click',()=>clip(1));
 $('bang').addEventListener('click',()=>{const tv=$('tv');tv.classList.remove('shake');void tv.offsetWidth;tv.classList.add('shake');$('ant').value=70;setAnt(70);if(on)burst=performance.now()+250});
 $('ant').addEventListener('input',e=>setAnt(e.target.value));
-TAPES.forEach((_,i)=>$('file'+i).addEventListener('change',e=>{load(e.target.files[0],i);e.target.value=''}));
 $('glass').addEventListener('click',()=>{if(!on){power(true);return}togglePause()});
 
 // ---------- Zoom și ecran complet ----------
@@ -500,8 +472,6 @@ $('full').addEventListener('click',toggleFull);
 document.addEventListener('fullscreenchange',syncFull);document.addEventListener('webkitfullscreenchange',syncFull);
 // -------------------------------------------
 
-addEventListener('dragover',e=>e.preventDefault());
-addEventListener('drop',e=>{e.preventDefault();load(e.dataTransfer.files[0])});
 addEventListener('keydown',e=>{
  if(/INPUT|TEXTAREA/.test(e.target.tagName))return;
  const k=e.key.toLowerCase();

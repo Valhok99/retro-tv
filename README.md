@@ -3,13 +3,13 @@
 Un mini televizor cu tub care rulează în browser.
 
 - **CH1, CH2 și CH3:** playlisturile de YouTube
-- **CH4 și CH5:** câte un video de pe dispozitivul tău
+- **CH4 și CH5:** câte un clip de pe YouTube
 - **CH6:** bare de test
 - **CH7:** apus la mare
 - **CH8:** teletext
 - **CH9:** canal liber
 
-Playlisturile se schimbă în fișierul `index.html`, în blocul `PLAYLISTS` de la începutul scriptului.
+Playlisturile și clipurile se schimbă în fișierul `index.html`, în blocul `PLAYLISTS` de la începutul scriptului.
 
 ## Cum îl pui online cu GitHub Pages
 

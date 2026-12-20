@@ -208,8 +208,8 @@ const buf=document.createElement('canvas');buf.width=W;buf.height=H;const b=buf.
 const nz=document.createElement('canvas');nz.width=160;nz.height=120;const nx=nz.getContext('2d');const nd=nx.createImageData(160,120);const n32=new Uint32Array(nd.data.buffer);
 const sm=document.createElement('canvas');sm.width=sm.height=1;const sx=sm.getContext('2d',{willReadFrequently:true});
 let on=false,ch=1,vol=.5,sig=1,burst=0,ac=null,master,ng,tg,frame=0,osdT=0,roll=0,noiseLvl=0;
-// yt = playerul canalului curent; fiecare canal YouTube are playerul lui, creat la prima vizită
-let yt=null,ytApi=false,ytReady=false,ytCur=-1,ytPaused=false;const ytP=[];
+// yt = playerul canalului curent; fiecare canal YouTube are playerul lui
+let yt=null,ytApi=false,ytReady=false,ytCur=-1,ytPaused=false,ytT=0;const ytP=[];
 
 const black=()=>{b.fillStyle='#000';b.fillRect(0,0,W,H)};
 const CH=[
@@ -303,7 +303,8 @@ function thunk(){
 }
 
 // ---------- YouTube ----------
-window.onYouTubeIframeAPIReady=()=>{ytApi=true;player(0);syncYT()};
+// toate playerele se pregătesc de la început: Safari permite redarea doar imediat după un clic
+window.onYouTubeIframeAPIReady=()=>{ytApi=true;PLAYLISTS.forEach((_,k)=>player(k));syncYT()};
 function player(k){
  if(ytP[k])return ytP[k];
  const L=PLAYLISTS[k],p=ytP[k]={ready:false},d=document.createElement('div');$('ytw').append(d);
@@ -334,6 +335,8 @@ function syncYT(){
  if(!ytReady)return;
  yt.setVolume(Math.round(vol*100));
  if(!ytPaused)yt.playVideo();
+ // dacă browserul a blocat pornirea automată, un clic pe ecran o reia
+ clearTimeout(ytT);ytT=setTimeout(()=>{if(ytCur===k&&ytReady&&!ytPaused&&[-1,5].includes(yt.getPlayerState()))$('now').textContent=`CH${ch} · Apasă pe ecranul televizorului ca să pornească.`},5000);
 }
 function showTitle(){
  try{const t=yt.getVideoData().title||'';const i=yt.getPlaylistIndex()+1,n=(yt.getPlaylist()||[]).length;

@@ -160,6 +160,7 @@ button:disabled{opacity:.4;cursor:default}
 #full .out,#full[aria-pressed=true] .in{display:none}
 #full[aria-pressed=true] .out{display:block}
 /* pagina mărită e mai lată decât ecranul: se poate derula și pe orizontală */
+html{overflow-y:scroll}
 #wrap{overflow-x:clip}
 #wrap.pan{overflow-x:auto;overflow-y:hidden}
 #wrap.pan main{overflow-x:clip}
@@ -455,12 +456,18 @@ $('glass').addEventListener('click',()=>{if(!on){power(true);return}togglePause(
 // ---------- Zoom și ecran complet ----------
 const ZOOMS=[.5,.6,.7,.8,.9,1,1.1,1.25,1.5,1.75,2],root=document.documentElement,pageEl=document.querySelector('main');
 let zoom=1;try{const z=+localStorage.getItem('zoom');if(ZOOMS.includes(z))zoom=z}catch(e){}
+// scalăm toată pagina cu transform (nu cu proprietatea CSS zoom: Safari ar mări de două ori piesele măsurate în cqw)
+function layout(){
+ const w=root.clientWidth,l=Math.min(1000,w,Math.max(w/zoom,Math.min(712,w))),s=pageEl.style;
+ s.width=l+'px';s.margin='0 0 0 '+Math.max(0,(w-l*zoom)/2)+'px';
+ s.transformOrigin='0 0';s.transform=zoom===1?'none':`scale(${zoom})`;
+ $('wrap').style.height=Math.ceil(pageEl.offsetHeight*zoom)+'px';
+ $('wrap').classList.toggle('pan',l*zoom>w+1);
+}
 function setZoom(z){
  const wr=$('wrap'),ox=(wr.scrollLeft+wr.clientWidth/2)/wr.scrollWidth,wasPan=wr.classList.contains('pan'),oy=(scrollY+innerHeight/2)/root.scrollHeight;
  const moved=z!==zoom;zoom=z;
- const w=root.clientWidth;
- pageEl.style.zoom=z;pageEl.style.maxWidth=Math.min(1000,w)+'px';pageEl.style.minWidth=Math.min(712,w)+'px';
- wr.classList.toggle('pan',Math.min(712,w)*z>w+1);
+ const w=root.clientWidth;layout();
  $('zpct').textContent=Math.round(z*100)+'%';$('zpct').setAttribute('aria-label',`Zoom ${Math.round(z*100)}%, revino la 100%`);
  $('zout').disabled=z===ZOOMS[0];$('zin').disabled=z===ZOOMS.at(-1);
  if(moved){wr.scrollLeft=(wasPan?ox:.5)*wr.scrollWidth-w/2;scrollTo(0,oy*root.scrollHeight-innerHeight/2);try{localStorage.setItem('zoom',z)}catch(e){}}
@@ -469,8 +476,8 @@ const stepZoom=d=>setZoom(ZOOMS[Math.min(ZOOMS.length-1,Math.max(0,ZOOMS.indexOf
 $('zin').addEventListener('click',()=>stepZoom(1));
 $('zout').addEventListener('click',()=>stepZoom(-1));
 $('zpct').addEventListener('click',()=>setZoom(1));
-addEventListener('resize',()=>setZoom(zoom));
-setZoom(zoom);
+setZoom(zoom);$('wrap').scrollLeft=($('wrap').scrollWidth-root.clientWidth)/2;
+const ro=new ResizeObserver(()=>requestAnimationFrame(layout));ro.observe(pageEl);ro.observe($('wrap'));
 
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const fsOn=root.requestFullscreen||root.webkitRequestFullscreen,fsOff=document.exitFullscreen||document.webkitExitFullscreen;

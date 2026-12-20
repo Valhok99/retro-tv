@@ -126,7 +126,7 @@ header p{color:var(--mut);margin:10px auto 0;max-width:60ch}
    </div>
    <div class="panel">
     <div class="brand">Retrovizor</div>
-    <div class="kn"><div class="dial"><div class="knob ch" id="kch" tabindex="0" role="slider" aria-label="Canal" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1"></div></div>Canal</div>
+    <div class="kn"><div class="dial"><div class="knob ch" id="kch" tabindex="0" role="slider" aria-label="Canal" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1"></div></div>Canal</div>
     <div class="kn"><div class="dial"><div class="knob" id="kvol" tabindex="0" role="slider" aria-label="Volum" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div></div>Volum</div>
     <div class="grille"></div>
     <div class="pr"><span class="led" id="led"></span><button class="pwr" id="pwr" aria-label="Pornit / oprit" aria-pressed="false"></button></div>
@@ -172,8 +172,8 @@ html{overflow-y:scroll}
   <button id="bang">Bate în televizor</button>
  </div>
  <div class="row"><button id="prevc">◀ Clipul anterior</button><button id="nextc">Clipul următor ▶</button></div>
- <p id="now">Canalele 1 și 2 sunt playlisturile tale de YouTube.</p>
- <p id="fname">Canalul 3: video de pe dispozitivul tău (rămâne la tine, nu se trimite nicăieri). Poți să-l și tragi direct pe ecran.</p>
+ <p id="now">Canalele 1, 2 și 3 sunt playlisturile tale de YouTube.</p>
+ <p id="fname">Canalul 4: video de pe dispozitivul tău (rămâne la tine, nu se trimite nicăieri). Poți să-l și tragi direct pe ecran.</p>
  <div class="row chs" id="chs" aria-label="Canale"></div>
  <div class="ant-r">
   <strong>Antenă</strong>
@@ -196,7 +196,8 @@ html{overflow-y:scroll}
 // ====== SETĂRI: schimbă aici numele sau ID-urile playlisturilor ======
 const PLAYLISTS=[
  {name:'PLAYLIST 1',id:'PLToQtMHGzmM0TTzBSVOfxrU-pgAZm6nlK'},
- {name:'PLAYLIST 2',id:'PLToQtMHGzmM1kIBATNVWiSNv_OrO4RGa4'}
+ {name:'PLAYLIST 2',id:'PLToQtMHGzmM1kIBATNVWiSNv_OrO4RGa4'},
+ {name:'PLAYLIST 3',id:'PLRcHmntfmJ8B5eUO9b-J_fSWF5tPjnSWB'}
 ];
 // =====================================================================
 

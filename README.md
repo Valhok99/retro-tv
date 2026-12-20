@@ -4,8 +4,8 @@ Un mini televizor cu tub care rulează în browser.
 
 - **CH1, CH2 și CH3:** playlisturile de YouTube
 - **CH4 și CH5:** câte un clip de pe YouTube
-- **CH6:** bare de test
-- **CH7:** apus la mare
+- **CH6:** un serial de pe YouTube (playlist)
+- **CH7:** bare de test
 - **CH8:** teletext
 - **CH9:** canal liber
 

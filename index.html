@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Televizor retro</title>
-<meta name="claude:search" content="Un mini televizor vechi cu tub catodic, din lemn, care funcționează în browser. Pornești aparatul, rotești butoanele de canal și volum, reglezi antena și te uiți la playlisturi și clipuri de pe YouTube pe ecranul curbat cu linii de scanare și purici. Are bare de test, teletext, un desen animat cu apus la mare și un canal liber cu zgomot.">
+<meta name="claude:search" content="Un mini televizor vechi cu tub catodic, din lemn, care funcționează în browser. Pornești aparatul, rotești butoanele de canal și volum, reglezi antena și te uiți la playlisturi și clipuri de pe YouTube pe ecranul curbat cu linii de scanare și purici. Are bare de test, teletext și un canal liber cu zgomot.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=VT323&family=Righteous&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
@@ -169,7 +169,7 @@ html{overflow-y:scroll}
   <button id="bang">Bate în televizor</button>
  </div>
  <div class="row"><button id="prevc">◀ Clipul anterior</button><button id="nextc">Clipul următor ▶</button></div>
- <p id="now">Canalele 1, 2 și 3 sunt playlisturile tale de YouTube, iar canalele 4 și 5 câte un clip.</p>
+ <p id="now">Canalele 1, 2, 3 și 6 sunt playlisturi de YouTube, iar canalele 4 și 5 câte un clip.</p>
  <div class="row chs" id="chs" aria-label="Canale"></div>
  <div class="ant-r">
   <strong>Antenă</strong>
@@ -196,7 +196,8 @@ const PLAYLISTS=[
  {name:'PLAYLIST 2',id:'PLToQtMHGzmM1kIBATNVWiSNv_OrO4RGa4'},
  {name:'PLAYLIST 3',id:'PLRcHmntfmJ8B5eUO9b-J_fSWF5tPjnSWB'},
  {name:'CLIP 1',video:'u0LpBT1UTPE'},
- {name:'CLIP 2',video:'h-AEPFNIJFc'}
+ {name:'CLIP 2',video:'h-AEPFNIJFc'},
+ {name:'PLAYLIST 4',id:'PLLnj-61LKXSFHP51q_svlZbFnZBeVbCoY'}
 ];
 // =====================================================================
 
@@ -214,7 +215,6 @@ const black=()=>{b.fillStyle='#000';b.fillRect(0,0,W,H)};
 const CH=[
  ...PLAYLISTS.map(p=>({name:p.name,yt:true,draw:black})),
  {name:'BARE DE TEST',draw:drBars},
- {name:'APUS LA MARE',draw:drSea},
  {name:'TELETEXT',draw:drText},
  {name:'CANAL LIBER',draw:black}
 ];
@@ -234,25 +234,6 @@ function drBars(){
  b.fillStyle='#000';b.fillRect(W/2-130,H*.27,260,86);
  b.fillStyle='#fff';center('RETROVIZOR',H*.27+38,44);
  center(new Date().toLocaleTimeString('ro-RO'),H*.27+74,34);
-}
-
-function drSea(t){
- const s=t/1000;
- let g=b.createLinearGradient(0,0,0,H*.6);
- g.addColorStop(0,'#2b1d5c');g.addColorStop(.55,'#c0487a');g.addColorStop(1,'#ffb35c');
- b.fillStyle=g;b.fillRect(0,0,W,H*.6);
- for(let i=0;i<4;i++){const x=((i*190+s*12)%(W+220))-110,y=60+i*38;b.fillStyle='rgba(255,200,220,.35)';b.beginPath();b.ellipse(x,y,70-i*8,12,0,0,7);b.fill()}
- b.fillStyle='#ffe28a';b.beginPath();b.arc(W*.62,H*.53,72,0,7);b.fill();
- g=b.createLinearGradient(0,H*.6,0,H);g.addColorStop(0,'#3d2b6e');g.addColorStop(1,'#110b2a');
- b.fillStyle=g;b.fillRect(0,H*.6,W,H*.4);
- for(let y=H*.6+4;y<H;y+=10){const k=(y-H*.6)/(H*.4),w=(150-k*70)*(.7+.3*Math.sin(s*2+y*.15));b.fillStyle=`rgba(255,210,130,${.75-k*.55})`;b.fillRect(W*.62-w/2+Math.sin(s*1.5+y*.2)*8,y,w,3)}
- const bx=((s*25)%(W+180))-90,by=H*.67+Math.sin(s*2)*3;
- b.save();b.translate(bx,by);b.rotate(Math.sin(s*2)*.05);b.fillStyle='#1a0f24';
- b.beginPath();b.moveTo(-42,0);b.lineTo(42,0);b.lineTo(30,15);b.lineTo(-30,15);b.fill();
- b.beginPath();b.moveTo(3,-4);b.lineTo(3,-84);b.lineTo(42,-6);b.fill();
- b.beginPath();b.moveTo(-3,-4);b.lineTo(-3,-68);b.lineTo(-36,-6);b.fill();b.restore();
- b.strokeStyle='#2a1a3a';b.lineWidth=3;
- for(let i=0;i<3;i++){const gx=W-((s*40+i*130)%(W+120))+60,gy=110+i*26+Math.sin(s*3+i)*6,f=Math.sin(s*8+i)*7;b.beginPath();b.moveTo(gx-13,gy-f);b.quadraticCurveTo(gx-6,gy-9,gx,gy);b.quadraticCurveTo(gx+6,gy-9,gx+13,gy-f);b.stroke()}
 }
 
 const COLS=['#0ff','#0f0','#f6f','#ff0','#f55','#fa0','#8cf'];

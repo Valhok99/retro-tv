@@ -313,11 +313,18 @@ function player(k){
   events:{
    onReady:()=>{p.ready=true;syncYT()},
    onStateChange:e=>{
-    if(e.data===1){if(ytCur!==k){p.y.pauseVideo();return}ytPaused=false;showTitle()}
+    if(e.data===1){if(ytCur!==k){p.y.pauseVideo();return}ytPaused=false;showTitle();
+     // dacă browserul a pornit clipul fără sunet, un clic pe ecran îl dă înapoi
+     setTimeout(()=>{if(ytCur===k&&vol>0&&p.y.getPlayerState()===1&&p.y.isMuted())$('now').textContent=`CH${ch} · Fără sunet. Apasă pe ecranul televizorului ca să-l pornești.`},1000)}
     else if(e.data===0&&L.video&&ytCur===k){p.y.seekTo(0);p.y.playVideo()}},
    onError:()=>{if(L.video){if(ytCur===k)$('now').textContent=`CH${ch} · Clipul nu poate fi redat aici.`}else if(ytCur===k)try{p.y.nextVideo()}catch(e){}}
   }});
  return p;
+}
+// în Safari playerul YouTube poate porni cu sunetul oprit, iar setVolume nu îl repornește
+function loud(){
+ if(!ytReady||ytCur<0)return;
+ try{if(vol>0)yt.unMute();yt.setVolume(Math.round(vol*100))}catch(e){}
 }
 function syncYT(){
  const k=on&&CH[ch-1].yt?ch-1:-1;
@@ -333,7 +340,7 @@ function syncYT(){
  yt=p&&p.y;ytReady=!!p&&p.ready;
  ytP.forEach((x,n)=>{if(x.ready)x.y.getIframe().classList.toggle('vis',n===k)});
  if(!ytReady)return;
- yt.setVolume(Math.round(vol*100));
+ loud();
  if(!ytPaused)yt.playVideo();
  // dacă browserul a blocat pornirea automată, un clic pe ecran o reia
  clearTimeout(ytT);ytT=setTimeout(()=>{if(ytCur===k&&ytReady&&!ytPaused&&[-1,5].includes(yt.getPlayerState()))$('now').textContent=`CH${ch} · Apasă pe ecranul televizorului ca să pornească.`},5000);
@@ -370,7 +377,7 @@ function setCh(n){
 function setVol(v,show=true){
  vol=Math.min(1,Math.max(0,v));
  if(ac)master.gain.setTargetAtTime(vol,ac.currentTime,.02);
- if(ytReady&&ytCur>=0)try{yt.setVolume(Math.round(vol*100))}catch(e){}
+ loud();
  $('kvol').style.setProperty('--r',vol*270-135+'deg');$('kvol').setAttribute('aria-valuenow',Math.round(vol*100));
  if(show&&on)osd(true);
 }
@@ -405,7 +412,7 @@ knob($('kch'),dy=>{acc+=dy;if(acc>28){setCh(ch+1);acc=0}else if(acc<-28){setCh(c
 knob($('kvol'),dy=>setVol(vol+dy/160),(d,click)=>{if(!click)setVol(vol+d*.08)});
 
 function togglePause(){
- if(CH[ch-1].yt&&ytReady&&ytCur>=0){if(yt.getPlayerState()===1){ytPaused=true;yt.pauseVideo()}else{ytPaused=false;yt.playVideo()}}
+ if(CH[ch-1].yt&&ytReady&&ytCur>=0){if(yt.getPlayerState()===1&&vol>0&&yt.isMuted()){loud();showTitle()}else if(yt.getPlayerState()===1){ytPaused=true;yt.pauseVideo()}else{ytPaused=false;yt.playVideo()}}
 }
 
 function dial(id,labels,ang){const d=$(id).parentElement;labels.forEach((t,i)=>{const s=document.createElement('span');s.className='tk';s.textContent=t;s.style.setProperty('--a',ang(i)+'deg');d.append(s)})}

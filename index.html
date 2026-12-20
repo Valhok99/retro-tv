@@ -167,13 +167,14 @@ html{overflow-y:scroll}
 </style>
 <section class="ctrl">
  <div class="row">
-  <label class="btn main">Încarcă video<input type="file" id="file" accept="video/*" hidden></label>
+  <label class="btn main">Video pe CH4<input type="file" id="file0" accept="video/*" hidden></label>
+  <label class="btn main">Video pe CH5<input type="file" id="file1" accept="video/*" hidden></label>
   <button id="bpwr">Pornește</button>
   <button id="bang">Bate în televizor</button>
  </div>
  <div class="row"><button id="prevc">◀ Clipul anterior</button><button id="nextc">Clipul următor ▶</button></div>
  <p id="now">Canalele 1, 2 și 3 sunt playlisturile tale de YouTube.</p>
- <p id="fname">Canalul 4: video de pe dispozitivul tău (rămâne la tine, nu se trimite nicăieri). Poți să-l și tragi direct pe ecran.</p>
+ <p id="fname">Canalele 4 și 5: câte un video de pe dispozitivul tău (rămâne la tine, nu se trimite nicăieri). Poți să-l și tragi direct pe ecran.</p>
  <div class="row chs" id="chs" aria-label="Canale"></div>
  <div class="ant-r">
   <strong>Antenă</strong>
@@ -207,34 +208,36 @@ const nzc=$('nzc'),zx=nzc.getContext('2d');
 const buf=document.createElement('canvas');buf.width=W;buf.height=H;const b=buf.getContext('2d');
 const nz=document.createElement('canvas');nz.width=160;nz.height=120;const nx=nz.getContext('2d');const nd=nx.createImageData(160,120);const n32=new Uint32Array(nd.data.buffer);
 const sm=document.createElement('canvas');sm.width=sm.height=1;const sx=sm.getContext('2d',{willReadFrequently:true});
-const vid=document.createElement('video');vid.loop=true;vid.playsInline=true;vid.preload='auto';
-let on=false,ch=1,vol=.5,sig=1,burst=0,hasVid=false,userPaused=false,ac=null,master,ng,tg,frame=0,osdT=0,roll=0,noiseLvl=0;
+// cele două „casete”: câte un fișier video de pe dispozitiv pentru fiecare canal video
+const TAPES=[0,1].map(()=>{const v=document.createElement('video');v.loop=true;v.playsInline=true;v.preload='auto';return {v,name:'',paused:false}});
+let on=false,ch=1,vol=.5,sig=1,burst=0,ac=null,master,ng,tg,frame=0,osdT=0,roll=0,noiseLvl=0;
 let yt=null,ytReady=false,ytCur=-1,ytPaused=false;const ytPos=PLAYLISTS.map(()=>({i:0,t:0}));
 
 const black=()=>{b.fillStyle='#000';b.fillRect(0,0,W,H)};
 const CH=[
  ...PLAYLISTS.map(p=>({name:p.name,yt:true,draw:black})),
- {name:'VIDEO',draw:drVideo},
+ ...TAPES.map((p,i)=>({name:'VIDEO '+(i+1),tape:p,draw:()=>drVideo(p)})),
  {name:'BARE DE TEST',draw:drBars},
  {name:'APUS LA MARE',draw:drSea},
  {name:'TELETEXT',draw:drText},
  {name:'CANAL LIBER',draw:black}
 ];
-const N=CH.length,STATIC=N,BARS=PLAYLISTS.length+2,VID=PLAYLISTS.length+1;
+const N=CH.length,STATIC=N,VID=PLAYLISTS.length+1,BARS=VID+TAPES.length;
 $('kch').setAttribute('aria-valuemax',N);
 
 function center(txt,y,size){b.font=size+'px VT323';b.textAlign='center';b.fillText(txt,W/2,y)}
 
-function drVideo(){
- if(hasVid&&vid.readyState>=2&&vid.videoWidth){
+function drVideo(p){
+ const vid=p.v;
+ if(p.name&&vid.readyState>=2&&vid.videoWidth){
   black();
   const r=Math.min(W/vid.videoWidth,H/vid.videoHeight),w=vid.videoWidth*r,h=vid.videoHeight*r;
   b.drawImage(vid,(W-w)/2,(H-h)/2,w,h);
   if(vid.paused){b.fillStyle='rgba(0,0,0,.35)';b.fillRect(0,0,W,H);b.fillStyle='#7dff9a';center('II  PAUZĂ',H/2+20,64)}
  }else{
   b.fillStyle='#1634b8';b.fillRect(0,0,W,H);b.fillStyle='#fff';
-  center('VIDEO '+VID,170,72);center('Nicio casetă introdusă',250,38);
-  center('Apasă „Încarcă video”',305,34);center('sau trage un fișier pe ecran',345,34);
+  center('VIDEO '+(TAPES.indexOf(p)+1),170,72);center('Nicio casetă introdusă',250,38);
+  center(`Apasă „Video pe CH${VID+TAPES.indexOf(p)}”`,305,34);center('sau trage un fișier pe ecran',345,34);
  }
 }
 
@@ -278,8 +281,8 @@ function drText(){
  row(0,`P100 RETROTEXT ${d.toLocaleDateString('ro-RO',{weekday:'short',day:'2-digit',month:'short'})} ${d.toLocaleTimeString('ro-RO')}`,'#ff0');
  b.fillStyle='#0018c0';b.fillRect(0,lh*2+4,W,lh*3.2);b.fillStyle='#ff0';b.font=lh*2.8+'px VT323';b.fillText('RETROVIZOR',16,lh*2+6);
  row(6.2,'PROGRAMUL DE AZI','#fff');
- CH.forEach((c,i)=>row(7.6+i*1.2,`${100+i+1}  CH${i+1}  ${c.name}`,COLS[i%COLS.length]));
- const k=7.8+N*1.2;
+ CH.forEach((c,i)=>row(7.6+i*1.1,`${100+i+1}  CH${i+1}  ${c.name}`,COLS[i%COLS.length]));
+ const k=7.8+N*1.1;
  row(k,'TASTE','#fff');
  ['P  pornit / oprit    SUS/JOS  canal','+ / -  volum    SPAȚIU  pauză','N / B  clipul următor / anterior'].forEach((t,i)=>row(k+1.4+i*1.25,t,'#0ff'));
  row(22.8,'Index 100   Video 101   Ajutor 104','#000','#0ff');
@@ -311,7 +314,7 @@ function loop(t){
  noise(n);
  if(ac){ng.gain.setTargetAtTime(n*.3,ac.currentTime,.03);tg.gain.setTargetAtTime(ch===BARS?.05:0,ac.currentTime,.03)}
  const lv=Math.max(0,Math.min(1,vol*(1-n*.7)));
- vid.volume=lv;
+ TAPES.forEach(p=>p.v.volume=lv);
  if(frame%10===0&&ytReady&&ytCur>=0)try{yt.setVolume(Math.round(lv*100))}catch(e){}
  if(frame%8===0){
   if(C.yt)$('stage').style.setProperty('--glow','rgb(130 160 255 / .35)');
@@ -343,7 +346,7 @@ window.onYouTubeIframeAPIReady=()=>{
   playerVars:{controls:0,disablekb:1,rel:0,playsinline:1,iv_load_policy:3,fs:0,origin:location.origin},
   events:{
    onReady:()=>{ytReady=true;syncYT()},
-   onStateChange:e=>{if(e.data===1){ytPaused=false;showTitle()}},
+   onStateChange:e=>{if(e.data===1){if(ytCur<0){yt.pauseVideo();return}ytPaused=false;showTitle()}},
    onError:()=>{try{yt.nextVideo()}catch(e){}}
   }});
 };
@@ -383,7 +386,7 @@ function power(v=!on){
  $('bpwr').textContent=on?'Oprește':'Pornește';$('bpwr').classList.toggle('onb',on);
 }
 
-function syncVid(){if(on&&ch===VID&&hasVid&&!userPaused)vid.play().catch(()=>{});else vid.pause()}
+function syncVid(){TAPES.forEach(p=>{if(on&&CH[ch-1].tape===p&&p.name&&!p.paused)p.v.play().catch(()=>{});else p.v.pause()})}
 
 function setCh(n){
  ch=((n-1)%N+N)%N+1;burst=performance.now()+380;
@@ -428,16 +431,24 @@ let acc=0;
 knob($('kch'),dy=>{acc+=dy;if(acc>28){setCh(ch+1);acc=0}else if(acc<-28){setCh(ch-1);acc=0}},d=>{if(!on)power(true);setCh(ch+d)});
 knob($('kvol'),dy=>setVol(vol+dy/160),(d,click)=>{if(!click)setVol(vol+d*.08)});
 
-function load(f){
+function insert(p,url,name){
+ if(p.v.src)URL.revokeObjectURL(p.v.src);
+ p.v.src=url;p.name=name;p.paused=false;
+ $('fname').textContent=TAPES.map((x,i)=>x.name&&`Canalul ${VID+i}: ${x.name}`).filter(Boolean).join(' · ');
+}
+// doar pe calculatorul tău: dacă serverul local oferă casete.json ([{name,url},…]), canalele video pornesc cu acele fișiere
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))
+ fetch('casete.json').then(x=>x.ok?x.json():[]).then(l=>{TAPES.forEach((p,i)=>{if(l[i]&&!p.name)insert(p,l[i].url,l[i].name)});syncVid()}).catch(()=>{});
+function load(f,k){
  if(!f||!/^video\//.test(f.type))return;
- if(vid.src)URL.revokeObjectURL(vid.src);
- vid.src=URL.createObjectURL(f);hasVid=true;userPaused=false;
- $('fname').textContent='Pe canalul '+VID+': '+f.name;
- if(!on)power(true);setCh(VID);
+ // fișier tras pe ecran: canalul video curent, altfel primul canal video liber
+ if(k==null){k=TAPES.indexOf(CH[ch-1].tape);if(k<0)k=Math.max(0,TAPES.findIndex(p=>!p.name))}
+ insert(TAPES[k],URL.createObjectURL(f),f.name);
+ if(!on)power(true);setCh(VID+k);
 }
 function togglePause(){
  if(CH[ch-1].yt&&ytReady&&ytCur>=0){if(yt.getPlayerState()===1){ytPaused=true;yt.pauseVideo()}else{ytPaused=false;yt.playVideo()}}
- else if(ch===VID&&hasVid){userPaused=!vid.paused;syncVid()}
+ else if(CH[ch-1].tape?.name){const p=CH[ch-1].tape;p.paused=!p.v.paused;syncVid()}
 }
 
 function dial(id,labels,ang){const d=$(id).parentElement;labels.forEach((t,i)=>{const s=document.createElement('span');s.className='tk';s.textContent=t;s.style.setProperty('--a',ang(i)+'deg');d.append(s)})}
@@ -451,7 +462,7 @@ $('prevc').addEventListener('click',()=>clip(-1));
 $('nextc').addEventListener('click',()=>clip(1));
 $('bang').addEventListener('click',()=>{const tv=$('tv');tv.classList.remove('shake');void tv.offsetWidth;tv.classList.add('shake');$('ant').value=70;setAnt(70);if(on)burst=performance.now()+250});
 $('ant').addEventListener('input',e=>setAnt(e.target.value));
-$('file').addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''});
+TAPES.forEach((_,i)=>$('file'+i).addEventListener('change',e=>{load(e.target.files[0],i);e.target.value=''}));
 $('glass').addEventListener('click',()=>{if(!on){power(true);return}togglePause()});
 
 // ---------- Zoom și ecran complet ----------

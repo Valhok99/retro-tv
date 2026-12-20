@@ -3,11 +3,11 @@
 Un mini televizor cu tub care rulează în browser.
 
 - **CH1, CH2 și CH3:** playlisturile de YouTube
-- **CH4:** un video de pe dispozitivul tău
-- **CH5:** bare de test
-- **CH6:** apus la mare
-- **CH7:** teletext
-- **CH8:** canal liber
+- **CH4 și CH5:** câte un video de pe dispozitivul tău
+- **CH6:** bare de test
+- **CH7:** apus la mare
+- **CH8:** teletext
+- **CH9:** canal liber
 
 Playlisturile se schimbă în fișierul `index.html`, în blocul `PLAYLISTS` de la începutul scriptului.
 

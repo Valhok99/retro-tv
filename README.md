@@ -7,9 +7,17 @@ Un mini televizor cu tub care rulează în browser.
 - **CH6:** un serial de pe YouTube (playlist)
 - **CH7:** bare de test
 - **CH8:** teletext
-- **CH9:** canal liber
+- **CH9:** Pong alb-negru, primul la 11. Paleta se mișcă din butonul de volum, cu W/S, cu săgețile sau trăgând pe ecran.
 
-Playlisturile și clipurile se schimbă în fișierul `index.html`, în blocul `PLAYLISTS` de la începutul scriptului.
+## Ce mai știe
+
+- **Canale puse din pagină:** la „Pune alt clip pe un canal” lipești un link de YouTube (clip sau playlist) și alegi canalul. Se salvează doar în browserul tău; „Revino la…” aduce înapoi canalul din fabrică.
+- **Ținere de minte:** pornește pe ultimul canal, la ultimul volum și în ultima epocă.
+- **Oprire automată:** după 15, 30, 60 sau 90 de minute, cu sunetul stins treptat la final (tasta T).
+- **Închiderea emisiei:** la miezul nopții apar mira și imnul. Un clic pe ecran sau alt canal te lasă să te uiți mai departe. Se poate dezactiva din pagină.
+- **Epoci:** anii '60 (alb-negru), '70 (lemn) și '90 (plastic), din pagină sau cu tasta E.
+
+Canalele din fabrică se schimbă în fișierul `index.html`, în blocul `PLAYLISTS` de la începutul scriptului.
 
 ## Cum îl pui online cu GitHub Pages
 

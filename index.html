@@ -659,18 +659,21 @@ $('nchk').checked=nightOn;$('nchk').addEventListener('change',e=>{nightOn=e.targ
 $('bend').addEventListener('click',signOff);
 function signOff(){if(!on)return;night=true;$('osd').classList.remove('show');held.clear();if(pg.st==='play')pg.st='pause';burst=performance.now()+300;syncYT();playHymn()}
 function endNight(){stopHymn();if(isNight())nightSeen=true;night=false}
-// melodia: [notă MIDI (0 = pauză), durată în timpi]; bas: [notă, durată]
-const BPM=66,MELODY=/*MELODY*/[[67,1],[72,1.5],[74,.5],[75,1],[74,1],[72,2],[67,1],[67,1],[68,1.5],[67,.5],[65,1],[68,1],[67,3],[67,1],[72,1.5],[74,.5],[75,1],[77,1],[79,2],[75,1],[75,1],[74,1.5],[75,.5],[74,1],[71,1],[72,4]],
- BASS=[[0,1],[48,4],[51,4],[53,4],[48,4],[48,4],[51,4],[55,4],[48,4]]/*END*/;
+// „Deșteaptă-te, române!”, prima strofă cu refrenul repetat, după partitura din Monitorul Oficial, Partea I, nr. 237.
+// Doar melodia, fără armonizare. Fiecare grup e o măsură de 4 timpi: nota și durata ei în timpi.
+const BPM=84,NOTE={B3:59,E4:64,F4:66,G4:67,A4:69,B4:71,C5:72,D5:74,E5:76};
+const STROFA='E4 1.5 F4 .5 G4 1 A4 1|B4 2 E4 1 E4 1|C5 1.5 B4 .5 A4 1 A4 1|D5 1.5 C5 .5 B4 1 B4 1|E5 1.5 D5 .5 C5 .5 B4 .5 A4 1|B4 1 G4 2 A4 1|B4 1.5 A4 .5 G4 1 F4 1|E4 1.5 F4 .5 G4 1 A4 1|B4 1 A4 .5 G4 .5 F4 1 G4 1';
+const REFREN='E4 1.5 E5 .5 E5 1 E5 1|E5 2 D5 1 D5 1|E5 1.5 D5 .5 C5 .5 B4 .5 A4 1|D5 1.5 C5 .5 B4 1 B4 1|E5 1.5 D5 .5 C5 .5 B4 .5 A4 1|B4 1 G4 2 A4 1|B4 1.5 A4 .5 G4 1 F4 1|E4 1.5 F4 .5 G4 1 A4 1|B4 1 A4 .5 G4 .5 F4 1 G4 1';
+const MELODY=['B3 1',STROFA,'E4 3 E4 1',REFREN,'E4 3 E4 1',REFREN,'E4 3'].join('|').split('|').flatMap(m=>m.match(/\S+ \S+/g).map(x=>{const [n,d]=x.split(' ');return[NOTE[n],+d]}));
 function playHymn(){
  stopHymn();if(!ac)return;
  const out=ac.createGain(),lp=ac.createBiquadFilter(),q=60/BPM,os=[];lp.type='lowpass';lp.frequency.value=1700;lp.connect(out).connect(master);out.gain.value=.5;
  const line=(seq,type,g0,oct)=>{let t=ac.currentTime+.6;for(const [m,d] of seq){const len=d*q;
-  if(m)for(const det of [-5,5]){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=440*2**((m+oct-69)/12);o.detune.value=det;
+  for(const det of [-5,5]){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=440*2**((m+oct-69)/12);o.detune.value=det;
    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(g0,t+.05);g.gain.setValueAtTime(g0,t+len*.8);g.gain.linearRampToValueAtTime(0,t+len*.98);
    o.connect(g).connect(lp);o.start(t);o.stop(t+len);os.push(o)}
   t+=len}};
- line(MELODY,'sawtooth',.17,0);line(MELODY,'triangle',.12,-12);line(BASS,'triangle',.3,0);
+ line(MELODY,'sawtooth',.17,0);line(MELODY,'triangle',.2,-12);
  hymn={out,os};
 }
 function stopHymn(){

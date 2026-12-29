@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Televizor retro</title>
-<meta name="claude:search" content="Un mini televizor vechi cu tub catodic, din lemn, care funcționează în browser. Pornești aparatul, rotești butoanele de canal și volum, reglezi antena și te uiți la playlisturi și clipuri de pe YouTube pe ecranul curbat cu linii de scanare și purici. Are bare de test, teletext, un joc de Pong, canale pe care le schimbi din pagină, închiderea emisiei la miezul nopții și trei carcase: anii 60, 70 și 90.">
+<meta name="claude:search" content="Un mini televizor vechi cu tub catodic, din lemn, care funcționează în browser. Pornești aparatul, rotești butoanele de canal și volum, reglezi antena și te uiți la playlisturi și clipuri de pe YouTube pe ecranul curbat cu linii de scanare și purici. Are bare de test, teletext, un joc de Pong, program care merge după ceas, telecomandă pe telefon, canale pe care le schimbi din pagină, închiderea emisiei la miezul nopții și trei carcase: anii 60, 70 și 90.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=VT323&family=Righteous&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
@@ -17,6 +17,7 @@ button{font:600 16px Rubik,system-ui,sans-serif;min-height:44px;padding:0 18px;b
 button:focus-visible,.knob:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>if(location.hash.startsWith('#telecomanda='))document.documentElement.classList.add('rc')</script>
 </head>
 <body>
 
@@ -101,6 +102,7 @@ header p{color:var(--mut);margin:10px auto 0;max-width:60ch}
 .table::before{content:"";position:absolute;left:0;right:0;top:0;height:20px;border-radius:8px 8px 0 0;background:linear-gradient(#9a5e33,#6b3d1f);box-shadow:inset 0 2px 0 rgb(255 215 170/.3),0 3px 4px rgb(0 0 0/.4)}
 .glass.pong{touch-action:none;cursor:ns-resize}
 .vcr{display:none}
+.glass.tt{cursor:default}.glass.tt.lnk{cursor:pointer}
 
 /* ---------- Anii '60: tablă emailată, crom, imagine alb-negru ---------- */
 :root[data-era="60"]{--bg:#141d1d;--mut:#a3b5b0;--acc:#e8c46a;--ph:#f1f4f2;--btn:#263837;--card:#1b2928;--field:#0d1515}
@@ -165,6 +167,12 @@ header p{color:var(--mut);margin:10px auto 0;max-width:60ch}
 <h1>Televizorul retro</h1>
 <p>Apasă butonul de pornire, rotește butoanele de canal și volum și urmărește-ți playlisturile pe tub.</p>
 </header>
+ <div class="imp" id="imp" role="region" aria-label="Canale primite" hidden>
+  <strong>Ai primit canale printr-un link</strong>
+  <ul id="impl"></ul>
+  <p>Le înlocuiesc pe cele de acum de la aceleași numere, doar în browserul tău.</p>
+  <div><button id="impy">Pune-le pe televizor</button><button id="impn">Nu acum</button></div>
+ </div>
 
 <div class="stage" id="stage">
  <div class="tv" id="tv">
@@ -226,6 +234,24 @@ button:disabled{opacity:.4;cursor:default}
 #mine li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid rgb(255 255 255/.12)}
 #mine span{overflow-wrap:anywhere}
 #mine li:last-child{padding-bottom:16px}
+.lc{display:flex;align-items:center;gap:10px}
+.lc input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--acc)}
+#bshare{margin-bottom:16px}
+[hidden]{display:none!important}
+.imp{max-width:680px;margin:20px auto 0;background:var(--card);border-radius:14px;padding:16px;box-shadow:inset 0 0 0 2px var(--acc)}
+.imp ul{margin:8px 0;padding-left:20px;overflow-wrap:anywhere}
+.imp p{margin:0 0 12px;color:var(--mut);font-size:14px}
+.imp div{display:flex;flex-wrap:wrap;gap:10px}
+#impy{background:var(--ink);color:var(--bg)}
+dialog{width:min(92vw,400px);border:0;border-radius:18px;padding:22px;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.7)}
+dialog::backdrop{background:rgb(0 0 0/.65)}
+dialog h2{font:400 24px/1.2 Righteous,system-ui,sans-serif;margin:0 0 6px}
+dialog p{margin:0 0 14px;font-size:15px}
+dialog small{display:block;color:var(--mut);font-size:13px;margin-top:14px}
+#dqr{display:block;width:min(100%,260px);margin:0 auto 14px;border-radius:12px;background:#fff}
+#dst{color:var(--ph);font:20px/1.2 VT323,monospace;text-align:center}
+#dlg .row{margin-top:4px}
+#scan{position:fixed;left:-9999px;top:0;width:200px;height:200px;pointer-events:none}
 .keys{color:var(--mut);font-size:14px;text-align:center;margin:0}
 .keys kbd{font:16px VT323,monospace;background:var(--btn);border-radius:6px;padding:1px 7px;color:var(--ink)}
 @media(max-width:520px){.ant-r,.edit form{grid-template-columns:minmax(0,1fr)}}
@@ -245,9 +271,10 @@ html{overflow-y:scroll}
  <div class="row">
   <button id="bpwr">Pornește</button>
   <button id="bang">Bate în televizor</button>
+  <button id="brc">Telecomandă pe telefon</button>
   <button id="bslp" title="Temporizator de somn (T)">Oprire automată: fără</button>
  </div>
- <div class="row"><button id="prevc">◀ Clipul anterior</button><button id="nextc">Clipul următor ▶</button></div>
+ <div class="row"><button id="prevc">◀ Clipul anterior</button><button id="blive" hidden>Revino la emisie</button><button id="nextc">Clipul următor ▶</button></div>
  <p id="now" role="status"></p>
  <div class="row chs" id="chs" aria-label="Canale"></div>
  <div class="ant-r">
@@ -267,13 +294,19 @@ html{overflow-y:scroll}
    <p id="emsg" class="w" role="status"></p>
   </form>
   <ul id="mine"></ul>
+  <button id="bshare" type="button" hidden>Trimite canalele printr-un link</button>
  </details>
  <div class="ant-r">
+  <strong>Programul</strong>
+  <label for="cchk" class="lc"><input type="checkbox" id="cchk">Canalele emit după ceas, și când nu te uiți</label>
+  <button id="bprg">Vezi programul</button>
+ </div>
+ <div class="ant-r">
   <strong>Noaptea</strong>
-  <label for="nchk" style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="nchk" style="width:20px;height:20px;flex:none;margin:0;accent-color:var(--acc)">Închide emisia la miezul nopții</label>
+  <label for="nchk" class="lc"><input type="checkbox" id="nchk">Închide emisia la miezul nopții</label>
   <button id="bend">Închide emisia acum</button>
  </div>
- <p class="keys"><kbd>P</kbd> pornit/oprit · <kbd>↑</kbd><kbd>↓</kbd> sau <kbd>1</kbd>–<kbd>9</kbd> canal · <kbd>+</kbd><kbd>−</kbd> volum · <kbd>Spațiu</kbd> pauză · <kbd>N</kbd><kbd>B</kbd> clipul următor/anterior · <kbd>T</kbd> oprire automată · <kbd>E</kbd> altă epocă · <kbd>F</kbd> ecran complet · rotița mouse-ului merge pe butoane</p>
+ <p class="keys"><kbd>P</kbd> pornit/oprit · <kbd>↑</kbd><kbd>↓</kbd> sau <kbd>1</kbd>–<kbd>9</kbd> canal · <kbd>+</kbd><kbd>−</kbd> volum · <kbd>Spațiu</kbd> pauză · <kbd>D</kbd> înapoi la emisie · pe teletext, trei cifre deschid o pagină · <kbd>N</kbd><kbd>B</kbd> clipul următor/anterior · <kbd>T</kbd> oprire automată · <kbd>E</kbd> altă epocă · <kbd>F</kbd> ecran complet · rotița mouse-ului merge pe butoane</p>
 </section>
 </main>
 </div>
@@ -284,8 +317,116 @@ html{overflow-y:scroll}
  <button id="full" aria-label="Ecran complet" title="Ecran complet (F)" aria-pressed="false"><svg class="in" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
 </div>
 
+<dialog id="dlg" aria-labelledby="dtt">
+ <h2 id="dtt"></h2><p id="dtx"></p>
+ <svg id="dqr" role="img" aria-label="Cod QR" hidden></svg>
+ <p id="dst" role="status"></p>
+ <div class="row"><button id="da1"></button><button id="da2"></button><button id="dcl">Închide</button></div>
+ <small id="dsm"></small>
+</dialog>
+<div id="scan" aria-hidden="true"></div>
+
+<style>
+#rc{display:none}
+.rc #wrap,.rc .view{display:none}
+.rc body{overflow:hidden}
+.rc #rc{display:grid;place-items:center;min-height:100dvh;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.rbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,1.3dvh,12px);width:min(100%,330px);padding:16px;border-radius:30px;background:linear-gradient(100deg,rgb(255 255 255/.10),transparent 25% 75%,rgb(0 0 0/.25)),linear-gradient(#3b3d42,#1b1c1f);box-shadow:inset 0 2px 0 rgb(255 255 255/.18),0 16px 40px rgb(0 0 0/.6)}
+.rlcd{grid-column:1/-1;min-height:84px;padding:10px 14px;border-radius:12px;background:#0b160e;color:var(--ph);font:20px/1.15 VT323,monospace;box-shadow:inset 0 3px 8px #000;overflow:hidden}
+.rlcd b{display:block;font-size:26px;font-weight:400}
+.rlcd span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rbox button{min-height:0;height:clamp(40px,7.4dvh,58px);padding:0 4px;justify-content:center;font-size:15px;line-height:1.1;background:linear-gradient(#5a5d64,#33353a);box-shadow:inset 0 1px 0 rgb(255 255 255/.25),0 3px 5px rgb(0 0 0/.5);touch-action:none;-webkit-touch-callout:none}
+.rbox button:active{transform:translateY(2px);box-shadow:none}
+.rbox button.dg{font:28px VT323,monospace}
+.rbox button.pw{background:linear-gradient(#d9472f,#8f2313)}
+.rbox button.big{font-size:17px}
+.rbox.off button:not(.pw){opacity:.65}
+</style>
+<div id="rc"><div class="rbox" id="rbox">
+ <div class="rlcd" role="status"><b id="rl1">Telecomandă</b><span id="rl2">Se conectează la televizor…</span></div>
+</div></div>
+
 <script>
-{
+// ---------- comune: televizorul și telecomanda ----------
+const RCID=(/^#telecomanda=(retrotv-[0-9a-f]{20,64})$/.exec(location.hash)||[])[1];
+const LIB={
+ peer:['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js','sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu'],
+ qr:['https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js','sha384-e9EFD6BGC90bkW9aDV5xbbBfzwN7G8YImHao2lfLVKV/hPB0E0go+H3I64h7oHtA']
+},libP={};
+function lib(n){
+ return libP[n]||(libP[n]=new Promise((ok,no)=>{const e=document.createElement('script');e.src=LIB[n][0];e.integrity=LIB[n][1];e.crossOrigin='anonymous';
+  e.onload=ok;e.onerror=()=>{delete libP[n];e.remove();no(new Error('lib'))};document.head.append(e)}));
+}
+// alt link în aceeași filă (#telecomanda / #canale): pagina pornește din nou cu el
+addEventListener('hashchange',()=>{if(/^#(telecomanda|canale)=/.test(location.hash))location.reload()});
+
+// ---------- telefonul ca telecomandă ----------
+if(document.documentElement.classList.contains('rc')){
+ document.title='Telecomandă retro';
+ const box=document.getElementById('rbox'),l1=document.getElementById('rl1'),l2=document.getElementById('rl2');
+ let peer=null,con=null,seen=0,st=null,busy=0,holdT=0;
+ const send=o=>{if(con&&con.open){con.send(o);if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}}else{link()}};
+ const note=(a,t)=>{l1.textContent=a;l2.textContent=t;box.classList.add('off')};
+ const B=[['Pornit / oprit','pw',{c:'power'}],['Teletext','',{c:'tt'}],['Epocă','',{c:'era'}],
+  ...[1,2,3,4,5,6,7,8,9].map(n=>[String(n),'dg',{c:'digit',n}]),
+  ['Somn','',{c:'nap'}],['0','dg',{c:'digit',n:0}],['Pauză','',{c:'play'}],
+  ['Vol +','big',{c:'vol',d:1},'v+'],['◀ Clip','',{c:'clip',d:-1},'c-'],['Canal ▲','big',{c:'ch',d:1}],
+  ['Vol −','big',{c:'vol',d:-1},'v-'],['Clip ▶','',{c:'clip',d:1},'c+'],['Canal ▼','big',{c:'ch',d:-1}],
+  ['Înapoi la emisie','w',{c:'live'},'lv']],by={};
+ const stop=()=>{clearInterval(holdT);holdT=0};
+ for(const [t,cl,cmd,id] of B){
+  const x=document.createElement('button');x.textContent=t;if(cl)x.className=cl;if(cl==='w')x.style.gridColumn='1/-1';if(id)by[id]=x;box.append(x);
+  const fire=()=>send(cmd.c==='vol'&&st&&st.pong?{c:'hold',d:-cmd.d}:cmd.c==='clip'&&st&&st.tt?{c:'page',d:cmd.d}:cmd);
+  // volumul și paleta de la Pong merg cât ții apăsat
+  if(cmd.c==='vol'){
+   x.addEventListener('pointerdown',e=>{e.preventDefault();stop();fire();holdT=setInterval(fire,150)});
+   for(const n of ['pointerup','pointercancel','pointerleave'])x.addEventListener(n,stop);
+   x.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fire()}});
+  }else x.addEventListener('click',fire);
+  x.addEventListener('contextmenu',e=>e.preventDefault());
+ }
+ function show(d){
+  st=d;box.classList.toggle('off',!d.on);
+  l1.textContent=d.on?(d.night?'Sfârșitul emisiunii':`CH ${String(d.ch).padStart(2,'0')}  ${d.name}`):'Televizorul e oprit';
+  l2.textContent=d.on?String(d.now||'').replace(/^CH\d+ · /,''):'Apasă Pornit sau un canal.';
+  by['v+'].textContent=d.pong?'Paletă ▲':'Vol +';by['v-'].textContent=d.pong?'Paletă ▼':'Vol −';
+  by['c-'].textContent=d.tt?'◀ Pagina':'◀ Clip';by['c+'].textContent=d.tt?'Pagina ▶':'Clip ▶';
+  by.lv.disabled=!d.rec;
+ }
+ function link(){
+  if(!RCID){note('Link greșit','Scanează din nou codul QR de pe televizor.');return}
+  if(Date.now()-busy<9000)return;busy=Date.now();
+  if(!st)note('Telecomandă','Se conectează la televizor…');
+  lib('peer').then(()=>{
+   if(con){try{con.close()}catch(e){}con=null}
+   const go=()=>{
+    const c=con=peer.connect(RCID,{reliable:true,serialization:'json'});
+    c.on('open',()=>{seen=Date.now()});
+    c.on('data',d=>{if(c!==con)return;seen=Date.now();busy=0;if(d&&typeof d==='object'&&!d.ping)show(d)});
+    c.on('close',()=>{if(c===con){con=null;note('Legătura s-a pierdut','Mă reconectez…')}});
+   };
+   if(peer&&!peer.destroyed&&peer.open)return go();
+   if(peer)peer.destroy();
+   const p=peer=new Peer();
+   p.on('open',()=>{if(p===peer)go()});
+   p.on('error',e=>{if(p!==peer)return;
+    if(e.type==='peer-unavailable')note('Televizorul nu răspunde','Verifică să fie deschisă pagina lui pe calculator.');
+    else{note('Fără legătură','Verifică internetul telefonului. Mai încerc.');p.destroy();peer=null}
+   });
+  }).catch(()=>note('Fără legătură','Nu am putut încărca telecomanda. Mai încerc.'));
+ }
+ setInterval(()=>{
+  if(con&&con.open&&Date.now()-seen<9000)return;
+  if(st&&con){st=null;note('Legătura s-a pierdut','Mă reconectez…')}
+  link();
+ },2000);
+ document.addEventListener('visibilitychange',()=>{stop();if(!document.hidden&&Date.now()-seen>5000){busy=0;link()}});
+ link();
+}
+</script>
+
+<script>
+if(!document.documentElement.classList.contains('rc')){
 // ====== SETĂRI: canalele de YouTube din fabrică (din pagină se pot înlocui) ======
 // id = playlist YouTube; video = un singur clip YouTube (se reia când se termină)
 const PLAYLISTS=[
@@ -296,6 +437,233 @@ const PLAYLISTS=[
  {name:'CLIP 2',video:'h-AEPFNIJFc'},
  {name:'PLAYLIST 4',id:'PLLnj-61LKXSFHP51q_svlZbFnZBeVbCoY'}
 ];
+// Programul de pornire: id-ul clipului, durata în secunde, titlul. Pagina îl actualizează singură când se schimbă un playlist.
+const SNAP={
+ 'PLToQtMHGzmM0TTzBSVOfxrU-pgAZm6nlK':`fpjWkbUSo1E 688 Courage: The Shadow Of Courage
+ONABzxDXFGo 673 Courage: Dr. Le Quack Amnesia Specialist
+6bj436QTK3U 678 Courage: Courage Meets Big Foot
+cZ5MfP9qzzs 680 Courage: Hothead
+IXs629bsGRc 679 Courage: The Demon in the Mattress
+bb6KItJENVY 670 Courage: Freaky Fred
+yzONufZt5-E 679 Courage: The Duck Brothers
+KJARF7lAZo8 681 Courage: Shirley the Medium
+RQl3VNo_fvA 682 Courage: King Ramses Curse
+4uCY4p05NY0 683 Courage: The Clutching Foot
+_d_L-4eU9xQ 677 Courage: The Hunchback of Nowhere
+VtN96RiQTuQ 670 Courage: The Gods Must be Goosey
+co-UiZpYAok 671 Courage: Queen of the Black Puddle
+i-bmweYiWoQ 682 Courage: Everyone Wants to Direct
+ZDadAivyLIo 670 Courage: The Snowman Cometh
+PQmx67NAsAU 675 Courage: The Precious, Wonderful, Adorable, Lovable Duckling
+i2TLZ9GHfK4 678 Courage: Night at the Katz Motel
+exUAPSJ8Clw 677 Courage: Cajun Granny Stew
+UCImdP7JxNU 662 Courage: Heads of Beef
+QSm-lO03D6Q 679 Courage: Klub Katz
+0G61GqTmllM 676 Courage: Night Of The Weremole
+pKnxjSTkOsI 679 Courage: Mother's Day
+x5KtraCl8Ck 680 Courage: Revenge of Chicken from Outer Space
+kND7DJOXfds 682 Courage: Journey to the Center of Nowhere
+MdHJbkZ3cnQ 680 Courage: Little Muriel
+ggVRmlxNeE0 685 Courage: The Great Fusilli
+DLct1oqOv2I 689 Courage: The Magic Tree of Nowhere
+33sfG8PE8c8 677 Courage: Robot Randy
+VNcP1Gq-FPg 682 Courage: The Curse Of Shirley`,
+ 'PLToQtMHGzmM1kIBATNVWiSNv_OrO4RGa4':`ll2dYzwfHRs 666 Chowder: The Thrice Cream Man
+mXN0YGgI4dU 694 Chowder: The Froggy Apple Crumple Thumpkin
+uqV_0TjdCkE 674 Chowder: Chowder's New Girlfriend
+htGt6frPSH0 686 Chowder: Mahjongg Night
+lA5G3xcKOXE 710 Chowder: Stinky Love
+Wey5ANpr4SE 718 Chowder: Certifrycation Class
+wtxKBA8fuoI 657 Chowder: Sing Beans
+GwoMqm2BBiA 646 Chowder: Grubble Gum
+YQ6W8V7t34w 733 Chowder: The Cinnamini Monster
+YpdXytagzsQ 677 Chowder: The Wrong Address
+BgERqdhwAns 660 Chowder: The Wrong Customer
+mK0i5V-a4gw 688 Chowder: Burple Nurples
+jr_OXNQnInM 683 Chowder: Shnitzel Makes A Deposit
+ZjcqhC0cxIw 707 Chowder: Gazpacho Stands Up
+1ZhF2xMLlsA 674 Chowder: A Taste Of Marzipan
+Luem5CLZBYM 679 Chowder: The Vacation
+ocRqUSqOifM 711 Chowder: The Sleep Eater`,
+ 'PLRcHmntfmJ8B5eUO9b-J_fSWF5tPjnSWB':`z3hMX65Khtg 1343 S1 ep. 1: Pokémon - I Choose You!
+h6LFdBPjbf4 1343 S1 ep. 2: Pokémon Emergency
+ObtS79k2NM4 1343 S1 ep. 3: Ash Catches a Pokémon
+PEUL-1_zGWI 1343 S1 ep. 4: Challenge of the Samurai
+COr4zRFX0Gw 1343 S1 ep. 5: Showdown in Pewter City
+iaxkOJZxzQM 1343 S1 ep. 6: Clefairy and the Moon Stone
+RcBw50wD9_o 1343 S1 ep. 7: The Water Flowers of Cerulean City
+rcA8dMGOMCw 1343 S1 ep. 8: The Path to the Pokémon League
+dJgDmrra3kM 1343 S1 ep. 9: The School of Hard Knocks
+nfpsYGAGzF0 1343 S1 ep. 10: Bulbasaur and the Hidden Village
+JhhupHQlal8 1343 S1 ep. 11: Charmander—the Stray Pokémon
+1TlOcjJodHw 1343 S1 ep. 12: Here Comes the Squirtle Squad
+3l1lSNQxJA0 1343 S1 ep. 13: Mystery at the Lighthouse
+Cd-3_QOIjgU 1343 S1 ep. 14: Electric Shock Showdown
+9wAKxOavTnw 1343 S1 ep. 15: Battle aboard the St. Anne
+326R_Lhua5w 1343 S1 ep. 16: Pokémon Shipwreck
+R-GNznqs7cI 1343 S1 ep. 17: Island of the Giant Pokémon
+6uNYmqvF24k 1343 S1 ep. 18: Tentacool & Tentacruel
+boY4QaYhBeM 1343 S1 ep. 19: The Ghost of Maiden’s Peak
+T23nJU-KwZo 1343 S1 ep. 20: Bye-Bye Butterfree
+TYhdezzyqPo 1343 S1 ep. 21: Abra and the Psychic Showdown
+hrANeOomxRw 1343 S1 ep. 22: The Tower of Terror
+9IymXcXl4fk 1343 S1 ep. 23: Haunter vs. Kadabra
+9aLD8SGoPIc 1343 S1 ep. 24: Primeape Goes Bananas
+rrQmjrZedac 1342 S1 ep. 25: Pokémon Scent-sation!
+XwpbJK-WE8Q 1342 S1 ep. 26: Hypno’s Naptime
+lKggkmrv7q4 1343 S1 ep. 27: Pokémon Fashion Flash
+_LhB0LIQlQ0 1343 S1 ep. 28: The Punchy Pokémon
+f8mWMqLO88A 1342 S1 ep. 29: Sparks Fly for Magnemite
+mRR7mbV0u4U 1343 S1 ep. 30: Dig Those Diglett!
+XpwNBGB6Fuo 1343 S1 ep. 31: The Ninja Poké-Showdown
+RYdXQlBjjPI 1343 S1 ep. 32: The Flame Pokémon-athon!
+1PfJMmwI6b4 1343 S1 ep. 33: The Kangaskhan Kid
+DhRYzCfjysY 1343 S1 ep. 34: The Bridge Bike Gang
+dHuwaW3Vlh4 1342 S1 ep. 35: Ditto’s Mysterious Mansion
+lSZ172BJoaE 1343 S1 ep. 36: Pikachu’s Goodbye
+xTmgJ8-HCtI 1343 S1 ep. 37: The Battling Eevee Brothers
+tuTr_cRGKds 1343 S1 ep. 38: Wake Up Snorlax!
+XXuhIoEBB_M 1343 S1 ep. 39: Showdown at Dark City
+pBXQbh0mtCE 1342 S1 ep. 40: The March of the Exeggutor Squad
+J2MF6t_N8vo 1343 S1 ep. 41: The Problem with Paras
+Ss13Pnq6XII 1343 S1 ep. 42: The Song of Jigglypuff
+pCCsYuiAIQ8 1343 S1 ep. 43: Attack of the Prehistoric Pokémon
+XTaSlC_OmV4 1343 S1 ep. 44: A Chansey Operation
+LzSRkzuKJM8 1343 S1 ep. 45: Holy Matrimony!
+wKU_vLdoSwQ 1343 S1 ep. 46: So Near Yet So Farfetch’d
+okJhrQSg7uU 1343 S1 ep. 47: Who Gets to Keep Togepi?
+SpYyPHhvCFQ 1343 S1 ep. 48: Bulbasaur’s Mysterious Garden
+Fv3cmSw9-L4 1343 S1 ep. 49: The Case of the K-9 Caper
+6ipxURw5U9w 1343 S1 ep. 50: Pokémon Paparazzi
+00oVhyityGY 1343 S1 ep. 51: The Ultimate Test
+uLJCo0ly_Rc 1343 S1 ep. 52: The Breeding Center Secret
+yGvr0TXXPVU 1313 S2 ep. 1: Princess vs. Princess
+WmhHwNb2wio 1313 S2 ep. 2: The Purr-fect Hero
+p2sUUsylt3M 1312 S2 ep. 3: Riddle Me This
+fokk0u5Yr5Y 1418 S2 ep. 4: Volcanic Panic
+mDGVc3Sc_H4 1417 S2 ep. 5: Beach Blank-out Blastoise
+G7EBiaDe_K0 1358 S2 ep. 6: The Misty Mermaid
+5jtFBj6nLw4 1358 S2 ep. 7: Clefairy Tales
+VQFtkKgOVGk 1358 S2 ep. 8: The Battle of the Badge
+KH92hzvhv2g 1357 S2 ep. 9: It’s Mr. Mime Time
+8Gr8rpuXE0Y 1292 S2 ep. 10: Snow Way Out!
+SaMuL0NZhCU 1358 S2 ep. 11: Showdown at the Po-ké Corral
+d7Cg2uxArRk 1358 S2 ep. 12: The Evolution Solution
+be4-hKKU9gQ 1358 S2 ep. 13: The Pi-Kahuna
+PsrT-DG4M4w 1358 S2 ep. 14: Make Room for Gloom!
+5aM-1cKb6ek 1358 S2 ep. 15: Lights, Camera, Quack-tion!
+IcbL2_S2I1w 1358 S2 ep. 16: Go West Young Meowth
+zJIPee30NE4 1357 S2 ep. 17: To Master the Onixpected
+L7jmc-Nlf_g 1358 S2 ep. 18: The Ancient Puzzle of Pokémopolis
+WorXd6hl-Tk 1358 S2 ep. 19: Bad to the Bone
+r457Fc-bnAc 1358 S2 ep. 20: All Fired Up!
+ROUh6KKz9XA 1358 S2 ep. 21: Round One—Begin!
+mFp1nN5RSPE 1358 S2 ep. 22: Fire and Ice
+To4-wg_FIWE 1358 S2 ep. 23: The Fourth Round Rumble
+x3Lo2lSdfq8 1358 S2 ep. 24: A Friend in Deed
+aW85odlbP8w 1359 S2 ep. 25: Friend and Foe Alike
+XwqbK7rylF8 1358 S2 ep. 26: Friends to the End
+cMP8xw5nNFQ 1359 S2 ep. 27: Pallet Party Panic
+XgqTy11IcGY 1358 S2 ep. 28: A Scare in the Air
+t4kyX_eaZt8 1359 S2 ep. 29: Pokéball Peril
+_cy6tWoHHVA 1358 S2 ep. 30: The Lost Lapras
+jYwfTAljvis 1358 S2 ep. 31: Fit to Be Tide
+ZxrAqlIq0Lk 1358 S2 ep. 32: Pikachu Re-Volts
+qdju1COuRvQ 1358 S2 ep. 33: The Crystal Onix
+uKo5RXqOQwI 1358 S2 ep. 34: In the Pink
+30ZUfh6DRG0 1358 S2 ep. 35: Shell Shock!
+gzQ9-U8C-5U 1358 S2 ep. 36: Bye, Bye Psyduck
+LP_9xMRbmMA 1358 S2 ep. 37: The Joy of Pokémon
+9RSOiS0QrS8 1358 S2 ep. 38: Navel Maneuvers
+A4pBehExNAM 1357 S2 ep. 39: Snack Attack
+Lr5Y5LSedaQ 1358 S2 ep. 40: A Shipful of Shivers
+AvpI0ejkCnk 1358 S2 ep. 41: Meowth Rules!
+2SpWAF-XB6U 1358 S2 ep. 42: Tracey Gets Bugged
+9YXTu-Q8J2M 1359 S2 ep. 43: A Way Off Day Off
+KwdPZRgBU_o 1358 S2 ep. 44: Wherefore Art Thou, Pokémon?
+Z099GMkbxu0 1358 S2 ep. 45: Get Along, Little Pokémon
+Th59tGIEcUE 1358 S2 ep. 46: The Mystery Menace
+WruRr90OymY 1358 S2 ep. 47: Misty Meets Her Match
+htiy8sDnpZQ 1358 S2 ep. 48: Bound for Trouble
+R9SQMo70NY8 1358 S2 ep. 49: Charizard Chills
+RY0bYz4F9s8 1314 S2 ep. 50: The Pokémon Water War
+WuCYn3BxXGE 1316 S2 ep. 51: Pokémon Food Fight
+sTj8xUZfceg 1307 S2 ep. 52: Pokémon Double Trouble
+PIpCyfGOpik 1315 S2 ep. 53: The Wacky Watcher
+0aNa_xESK1A 1315 S2 ep. 54: The Stun Spore Detour
+R19Puxh7vWc 1314 S2 ep. 55: Hello Pummelo
+bAE1pgjx8Hk 1310 S2 ep. 56: Enter The Dragonite
+GLyzKxfN1B4 1314 S2 ep. 57: Viva Las Lapras
+c0S1h3q3Dhw 1315 S2 ep. 58: The Underground Round Up
+xPvH47c09g4 1315 S2 ep. 59: The Tent Situation
+8hVRAoARero 1315 S2 ep. 60: A Rivalry Revival`,
+ 'PLLnj-61LKXSFHP51q_svlZbFnZBeVbCoY':`YKgnqsNM3rQ 1284 Ep. 1: On Your Mark, Get Set, DUEL!
+4Ixt_rxNDl4 1299 Ep. 2: Creepy Crawlies
+GrBagrZBvqQ 1404 Ep. 3: Pipe Dreams
+4o4b6ZyjcmE 1331 Ep. 4: A Blast From the Past: Part 1
+2h_8GOwWEHE 1347 Ep. 5: A Blast From the Past: Part 2
+tx2bcAroRUA 1343 Ep. 6: The Facility: Part 1
+jZHOahNw7TE 1361 Ep. 7: The Facility: Part 2
+5g3-dSbquvc 1256 Ep. 8: Fire It Up!
+siuGInHy0jA 1225 Ep. 9: The Lockdown Duel: Part 1
+Ez_wm-d12cI 1360 Ep. 10: The Lockdown Duel: Part 2
+C7-m1cF4nlQ 1239 Ep. 11: The Take Back: Part 1
+14atoXFztAE 1300 Ep. 12: The Take Back: Part 2
+CDWcI56ClVI 1315 Ep. 13: A Duel to Remember
+qtsm8L_Wcu8 1289 Ep. 14: Bloom of the Black Rose
+MbjwtqcPbas 1404 Ep. 15: Welcome to the Fortune Cup
+o85IOJL6GHE 1286 Ep. 16: Battle with the Black Rose
+er5zJFMCm-g 1317 Ep. 17: Surprise, Surprise!
+_drGjw2QTI0 1302 Ep. 18: Return to the Spirit World: Part 1
+tI52qLG03nY 1435 Ep. 19: Return to the Spirit World: Part 2
+4UUHZna1Opk 1390 Ep. 20: Second Round Showdown: Part 1
+oYeE7zjyzWM 1376 Ep. 21: Second Round Showdown: Part 2
+KY8oFrCiffU 1376 Ep. 22: Dueling Minds
+9td7ljam7ig 1301 Ep. 23: Duel of the Dragons: Part 1
+qUkBjZBws3c 1377 Ep. 24: Duel of the Dragons: Part 2
+jEA94lPeev4 1302 Ep. 25: The Fortune Cup Finale: Part 1
+fm19FRWm9F4 1331 Ep. 26: The Fortune Cup Finale: Part 2
+8uLAUwGDdnQ 1284 Ep. 27: A Web of Deceit: Part 1
+yloJ_un8bjM 1299 Ep. 28: A Web of Deceit: Part 2
+ywBO6Fvtf4c 1389 Ep. 29: Good Cop, Bad Cop
+kK6ysTg2aqk 1314 Ep. 30: Fight or Flight
+XnC5L7n8wQw 1314 Ep. 31: The Reunion Duel
+gKKHCwEKAX4 1284 Ep. 32: Dark Signs: Part 1
+ztnXAgkV6Ds 1284 Ep. 33: Dark Signs: Part 2
+ThO8boGEJVA 1299 Ep. 34: Dark Signs: Part 3
+ollH8mg-6x8 1374 Ep. 35: Dark Signs: Part 4
+dsmWIlAghc0 1389 Ep. 36: Supersensory Shakedown
+Bc2WP3aSG9c 1314 Ep. 37: Digging Deeper: Part 1
+L3FaxroAjOE 1314 Ep. 38: Digging Deeper: Part 2
+JDk717NCR7A 1389 Ep. 39: Digging Deeper: Part 3
+5qo9yToI418 1284 Ep. 40: Clash of the Dragons: Part 1
+AFSyVRSKZB0 1344 Ep. 41: Clash of the Dragons: Part 2
+uxOGmld_pkc 1391 Ep. 42: The Signs of Time
+mKQR5u7cB4k 1359 Ep. 43: Surely You Jest: Part 1
+FctwIkspDfY 1344 Ep. 44: Surely You Jest: Part 2
+H-s-A9KvrnM 1302 Ep. 45: Mark of the Spider: Part 1
+NEXJXYQJPAQ 1359 Ep. 46: Mark of the Spider: Part 2
+WBT_1qZyy1c 1389 Ep. 47: Mark of the Monkey: Part 1
+Mr4JabnKJNo 1389 Ep. 48: Mark of the Monkey: Part 2
+nSpKxlB1zGs 1389 Ep. 49: Mark of the Monkey: Part 3
+HzYvUQ_wyRs 1389 Ep. 50: Mark of the Monkey: Part 4
+SlHiqC9PnDg 1299 Ep. 51: A Whale of a Ride: Part 1
+LDD2YG1l-7k 1358 Ep. 52: A Whale of a Ride: Part 2
+AonyUNtSF0c 1389 Ep. 53: A Whale of a Ride: Part 3
+-5BLXZOUkd8 1404 Ep. 54: A Score to Settle: Part 1
+KOz9W85UY4w 1344 Ep. 55: A Score to Settle: Part 2
+CQhNzjdOYjw 1359 Ep. 56: Destiny’s Will: Part 1
+8y7GQ4yLDKw 1374 Ep. 57: Destiny’s Will: Part 2
+OuSAlCfnP90 1383 Ep. 58: Shadows of Doubt: Part 1
+t__kh10UyV4 1419 Ep. 59: Shadows of Doubt: Part 2
+RjBCvvBivA4 1374 Ep. 60: Truth and Consequences: Part 1
+QdwhzMloIgA 1419 Ep. 61: Truth and Consequences: Part 2
+aQ2U5eZcEPc 1329 Ep. 62: Signs of Doom: Part 1
+fi2D78GOvz4 1404 Ep. 63: Signs of Doom: Part 2
+-c2diVC5xJE 1389 Ep. 64: Signs of Doom: Part 3`,
+ 'u0LpBT1UTPE':`u0LpBT1UTPE 3001 Yu-Gi-Oh! Bonds Beyond Time (2010)`,
+ 'h-AEPFNIJFc':`h-AEPFNIJFc 7740 Yu-Gi-Oh! The Dark Side of Dimensions (2016)`
+};
 // =====================================================================
 
 const $=i=>document.getElementById(i);
@@ -313,6 +681,58 @@ const custom={};for(const [n,c] of Object.entries(mem.custom||{}))if(c&&(okV(c.v
 let night=false,hymn=null,fade=1,sleepAt=0;
 // yt = playerul canalului curent; fiecare canal YouTube are playerul lui
 let yt=null,ytApi=false,ytReady=false,ytCur=-1,ytPaused=false,ytT=0;const ytP=[];
+
+// ---------- programul după ceas ----------
+// fiecare canal își repetă lista la nesfârșit, pornind de la același moment, deci toate televizoarele arată același lucru
+const EPOCH=Date.UTC(2026,0,1),clips={},lists={},badId=new Set();
+for(const [k,t] of Object.entries(SNAP))lists[k]=t.split('\n').map(r=>{const [id,d]=r.split(' ',2);clips[id]=[+d,r.slice(id.length+d.length+2)];return id});
+try{const m=JSON.parse(localStorage.getItem('retrotv-clips'))||{};
+ for(const [i,c] of Object.entries(m.clips||{}))if(okV(i)&&c&&c[0]>0)clips[i]=[+c[0],String(c[1])];
+ for(const [k,l] of Object.entries(m.lists||{}))if(Array.isArray(l)&&l.length&&l.every(i=>clips[i]))lists[k]=l}catch(e){}
+let clock=mem.clock!==false,live=true,tune=false,fresh=false;
+const keyOf=c=>c.video||c.id;
+const items=k=>CH[k].yt?(lists[keyOf(CH[k])]||[]).filter(i=>clips[i][0]>0&&!badId.has(i)):[];
+function at(k,t=Date.now()){
+ const l=items(k);if(!l.length)return null;
+ const T=l.reduce((a,i)=>a+clips[i][0]*1000,0);let r=((t-EPOCH)%T+T)%T,i=0;
+ while(r>=clips[l[i]][0]*1000){r-=clips[l[i]][0]*1000;i=(i+1)%l.length}
+ return{id:l[i],title:clips[l[i]][1],off:r/1000,from:t-r,to:t-r+clips[l[i]][0]*1000};
+}
+function guide(k,n){const a=[];let s=at(k);while(s&&a.length<n){a.push(s);s=at(k,s.to+1)}return a}
+const hm=t=>new Date(t).toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'});
+const tidy=t=>String(t).split('|')[0].replace(/:?\s*FULL EPISODE\s*\d*/i,'').replace(/\s+/g,' ').trim()||String(t).trim();
+// un playlist nou sau schimbat: aflăm duratele clipurilor necunoscute, pe rând, fără să le redăm
+const wait=new Map(),scan={q:[],p:null,ok:false,id:null,t:0};
+function learn(k){
+ const p=ytP[k],c=CH[k];if(!p||p.learned)return;
+ let o=[],v={},d=0;try{o=c.video?[c.video]:p.y.getPlaylist()||[];v=p.y.getVideoData()||{};d=p.y.getDuration()}catch(e){}
+ if(!o.length)return;
+ p.order=[...o];if(v.video_id&&v.title&&(d>0||v.isLive))clips[v.video_id]??=[v.isLive?0:Math.round(d),tidy(v.title)];
+ p.learned=true;wait.set(keyOf(c),p.order);
+ for(const i of p.order)if(!clips[i]&&!scan.q.includes(i))scan.q.push(i);
+ settle();scanNext();
+}
+function settle(){
+ let ch=false;
+ for(const [k,o] of wait)if(o.every(i=>clips[i])){wait.delete(k);if(String(lists[k])!==String(o)){lists[k]=o;ch=true}}
+ if(!ch)return;liveBtn();
+ const L={},C={};for(const c of CH)if(c.yt&&lists[keyOf(c)]){L[keyOf(c)]=lists[keyOf(c)];for(const i of lists[keyOf(c)])if(clips[i][0]>0)C[i]=clips[i]}
+ for(const k in L)if(!L[k].every(i=>C[i]))delete L[k];
+ try{localStorage.setItem('retrotv-clips',JSON.stringify({clips:C,lists:L}))}catch(e){}
+}
+function scanNext(){
+ if(scan.id||!scan.q.length)return;
+ if(!scan.p){const d=document.createElement('div');$('scan').append(d);scan.p=new YT.Player(d,{width:200,height:200,playerVars:{origin:location.origin},events:{onReady:()=>{scan.ok=true;scan.p.getIframe().tabIndex=-1;scanNext()},onError:()=>{if(scan.id)scanDone([0,''])}}})}
+ if(!scan.ok)return;
+ scan.id=scan.q.shift();scan.t=Date.now();scan.p.cueVideoById(scan.id);scanLook();
+}
+function scanLook(){
+ if(!scan.id)return;let v={},d=0;try{v=scan.p.getVideoData()||{};d=scan.p.getDuration()}catch(e){}
+ if(v.video_id===scan.id&&v.title&&(d>0||v.isLive))scanDone([v.isLive?0:Math.round(d),tidy(v.title)]);
+ else if(Date.now()-scan.t>8000)scanDone([0,'']);
+ else setTimeout(scanLook,100);
+}
+function scanDone(c){clips[scan.id]??=c;scan.id=null;settle();setTimeout(scanNext,50)}
 
 const black=()=>{b.fillStyle='#000';b.fillRect(0,0,W,H)};
 const FACTORY=[
@@ -343,20 +763,94 @@ function drBars(){
  center(new Date().toLocaleTimeString('ro-RO'),H*.27+74,34);
 }
 
-const COLS=['#0ff','#0f0','#f6f','#ff0','#f55','#fa0','#8cf'];
-function drText(){
- black();
- const lh=H/25,d=new Date();b.textAlign='left';b.textBaseline='top';
- const row=(r,txt,col,bg)=>{if(bg){b.fillStyle=bg;b.fillRect(0,r*lh+4,W,lh*1.1)}b.fillStyle=col;b.font=lh*1.15+'px VT323';b.fillText(txt,16,r*lh+4)};
- row(0,`P100 RETROTEXT ${d.toLocaleDateString('ro-RO',{weekday:'short',day:'2-digit',month:'short'})} ${d.toLocaleTimeString('ro-RO')}`,'#ff0');
- b.fillStyle='#0018c0';b.fillRect(0,lh*2+4,W,lh*3.2);b.fillStyle='#ff0';b.font=lh*2.8+'px VT323';b.fillText('RETROVIZOR',16,lh*2+6);
- row(6.2,'PROGRAMUL DE AZI','#fff');
- CH.forEach((c,i)=>row(7.6+i,`${100+i+1}  CH${i+1}  ${c.name}`,COLS[i%COLS.length]));
- const k=7.8+N;
- row(k,'TASTE','#fff');
- ['P  pornit / oprit    1-9  canal    E  epoca','+ / -  volum    SPAȚIU  pauză','N / B  alt clip    T  oprire automată'].forEach((t,i)=>row(k+1.4+i*1.25,t,'#0ff'));
- row(22.8,'Index 100   Video 101   Ajutor 104','#000','#0ff');
- b.textBaseline='alphabetic';
+// ---------- Teletext ----------
+const CITIES=[['București',44.43,26.10],['Cluj-Napoca',46.77,23.59],['Timișoara',45.75,21.23],['Iași',47.16,27.59],['Constanța',44.18,28.63],['Craiova',44.32,23.80],['Brașov',45.65,25.61],['Galați',45.44,28.05],['Ploiești',44.94,26.02],['Oradea',47.05,21.92],['Sibiu',45.79,24.15],['Suceava',47.65,26.26]];
+const TT={p:100,buf:'',bt:0,spin:0,links:[]},LH=H/25;
+const ttOn=()=>on&&cur().draw===drText;
+const ttPages=()=>[100,101,...CH.map((_,i)=>111+i),200,...CITIES.map((_,i)=>201+i),300,400];
+const ttName=p=>p===100?'Index':p===101?'Acum și urmează':p>110&&p<=110+N?`Programul pe CH${p-110}`:p===200?'Vremea în țară':p>200&&p<=200+CITIES.length?`Vremea la ${CITIES[p-201][0]}`:p===300?'Cursul BNR':p===400?'Ajutor':'';
+function ttGo(p){TT.p=p;TT.buf='';TT.spin=performance.now()+450;if(ttOn())syncYT()}
+function ttStep(d){const l=ttPages(),i=l.indexOf(TT.p);ttGo(i<0?100:l[(i+d+l.length)%l.length])}
+// pe teletext, trei cifre deschid o pagină; o singură cifră schimbă canalul după o clipă
+function digit(n){
+ clearTimeout(TT.bt);
+ if(!ttOn()){if(n>=1&&n<=N){if(!on)power(true);setCh(n)}return}
+ if(!TT.buf&&n===0)return;
+ TT.buf+=n;
+ if(TT.buf.length===3){ttGo(+TT.buf);return}
+ TT.bt=setTimeout(()=>{const c=+TT.buf;TT.buf='';if(ttOn()&&c>=1&&c<=N)setCh(c)},1400);
+}
+// date de pe internet: se cer abia când deschizi pagina lor
+const NET={
+ wx:{ttl:9e5,url:`https://api.open-meteo.com/v1/forecast?latitude=${CITIES.map(c=>c[1])}&longitude=${CITIES.map(c=>c[2])}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FBucharest&forecast_days=5`,ok:d=>Array.isArray(d)&&d.length===CITIES.length&&d.every(x=>x.current&&x.daily)},
+ fx:{ttl:18e5,url:'https://www.cursbnr.ro/api/v1/rates?currency=EUR,USD,GBP,CHF,MDL,100HUF,XAU',ok:d=>d&&d.rates&&d.date}
+};
+function net(n){
+ const x=NET[n],t=Date.now();
+ if(!x.busy&&t>(x.next||0)){x.busy=true;
+  const c=new AbortController(),k=setTimeout(()=>c.abort(),12000);
+  fetch(x.url,{signal:c.signal,referrerPolicy:'no-referrer'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(!x.ok(d))throw 0;x.data=d;x.err=false;x.next=Date.now()+x.ttl})
+   .catch(()=>{x.err=true;x.next=Date.now()+45000}).finally(()=>{clearTimeout(k);x.busy=false})}
+ return x;
+}
+const WMO=c=>c===0?'senin':c<3?'parțial noros':c===3?'noros':c<50?'ceață':c<58?'burniță':c<60||c===66||c===67?'ploaie înghețată':c<66?'ploaie':c<78?'ninsoare':c<80?'ninsoare grăunțoasă':c<83?'averse':c<87?'averse de ninsoare':'furtună';
+const deg=v=>(Math.round(v)||0)+'°';
+function drText(t){
+ black();b.textAlign='left';b.textBaseline='top';TT.links=[];
+ const d=new Date(),spin=t<TT.spin,p=TT.p;
+ const f=LH*1.15;b.font=f+'px VT323,monospace';const cw=b.measureText('M').width,wide=Math.floor((W-32)/cw);
+ const put=(r,c,txt,col,max=wide-c)=>{txt=String(txt);if(txt.length>max)txt=txt.slice(0,max-1).trimEnd()+'…';b.fillStyle=col;b.fillText(txt,16+c*cw,r*LH+4)};
+ const link=(r,p,x0=0,x1=W)=>TT.links.push({y0:r*LH,y1:(r+1.15)*LH,x0,x1,p});
+ const right=(r,c,txt,col)=>put(r,c-String(txt).length,txt,col,99);
+ put(0,3,`P${TT.buf?TT.buf.padEnd(3,'-'):spin?100+(t/40|0)*37%800:p} RETROTEXT`,'#ff0');
+ right(0,wide-3,`${d.toLocaleDateString('ro-RO',{weekday:'short',day:'2-digit',month:'short'})} ${d.toLocaleTimeString('ro-RO')}`,'#ff0');
+ const title=ttName(p);
+ if(!spin){
+  b.fillStyle='#0018c0';b.fillRect(0,LH*1.6,W,LH*2.1);b.fillStyle='#ff0';b.font=LH*2+'px VT323,monospace';b.fillText((title||'Pagina '+p).toUpperCase(),16,LH*1.6+1);b.font=f+'px VT323,monospace';
+  if(p===100){
+   [[101,'Acum și urmează, pe toate canalele'],[200,'Vremea în țară'],[300,'Cursul BNR de azi'],[400,'Ajutor']].forEach(([n,x],i)=>{put(4.6+i*1.2,0,n,'#0ff');put(4.6+i*1.2,5,x,'#fff');link(4.6+i*1.2,n)});
+   put(10,0,'PROGRAMUL FIECĂRUI CANAL','#ff0');
+   CH.forEach((c,i)=>{const r=11.3+i*1.12;put(r,0,111+i,'#0ff');put(r,5,`CH${i+1}`,'#0f0');put(r,10,c.name,'#fff');link(r,111+i)});
+   put(21.7,0,'Scrie numărul paginii sau apasă pe un rând.','#0f0');
+  }else if(p===101){
+   CH.forEach((c,i)=>{const r=4.2+i*2,g=clock?guide(i,2):[];put(r,0,`CH${i+1}`,'#0f0');put(r,4,c.name,'#ff0',14);link(r,111+i);link(r+1,111+i);
+    if(!g.length){put(r,19,c.yt?(clock?'se citește programul…':'pornește de la început'):'non-stop','#fff');return}
+    put(r,19,hm(g[0].from),'#fff');put(r,25,g[0].title,'#fff');if(g[1]){put(r+1,19,hm(g[1].from),'#0ff');put(r+1,25,g[1].title,'#0ff')}});
+  }else if(p>110&&title){
+   if(p<=110+N){
+    const k=p-111,c=CH[k],g=clock?guide(k,14):[];put(4.2,0,c.name,'#0f0');
+    if(!g.length)put(6,0,!c.yt?'Emite non-stop, fără program.':clock?'Se citește programul…':'Programul după ceas e oprit din pagină.','#fff');
+    g.forEach((s,i)=>{const r=5.7+i*1.16;put(r,0,hm(s.from),i?'#0ff':'#ff0');put(r,7,s.title,i?'#fff':'#ff0',wide-7-(i?0:6));if(!i)right(r,wide,'ACUM','#f55')});
+   }else if(p<300){
+    const x=net('wx');
+    if(!x.data)put(6,0,x.err?'Nu am putut lua vremea. Mai încerc imediat.':'Se caută pagina…','#fff');
+    else if(p===200){
+     put(4.2,5,'ORAȘUL','#0f0');right(4.2,29,'ACUM','#0f0');right(4.2,41,'VÂNT','#0f0');put(4.2,45,'CERUL','#0f0');
+     CITIES.forEach((c,i)=>{const r=5.6+i*1.2,w=x.data[i].current;put(r,0,201+i,'#0ff');put(r,5,c[0],'#fff');right(r,29,deg(w.temperature_2m),'#ff0');right(r,41,Math.round(w.wind_speed_10m)+' km/h','#fff');put(r,45,WMO(w.weather_code),'#fff');link(r,201+i)});
+    }else{
+     const w=x.data[p-201],q=w.daily;
+     put(4.6,0,`Acum ${deg(w.current.temperature_2m)}, ${WMO(w.current.weather_code)}, vânt ${Math.round(w.current.wind_speed_10m)} km/h`,'#ff0');
+     put(7,0,'ZIUA','#0f0');right(7,25,'MIN','#0f0');right(7,33,'MAX','#0f0');right(7,44,'PLOAIE','#0f0');put(7,48,'CERUL','#0f0');
+     q.time.forEach((z,i)=>{const r=8.5+i*1.5;put(r,0,new Date(z+'T12:00').toLocaleDateString('ro-RO',{weekday:'long',day:'numeric',month:'short'}),'#fff');right(r,25,deg(q.temperature_2m_min[i]),'#0ff');right(r,33,deg(q.temperature_2m_max[i]),'#ff0');right(r,44,(q.precipitation_probability_max[i]??0)+'%','#fff');put(r,48,WMO(q.weather_code[i]),'#fff')});
+     put(18,0,'200','#0ff');put(18,5,'Toate orașele','#fff');link(18,200);
+    }
+    put(21.7,0,'Date: Open-Meteo.com','#8cf');
+   }else if(p===300){
+    const x=net('fx');
+    if(!x.data)put(6,0,x.err?'Nu am putut lua cursul. Mai încerc imediat.':'Se caută pagina…','#fff');
+    else{
+     put(4.6,0,'Curs din '+new Date(x.data.date+'T12:00').toLocaleDateString('ro-RO',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),'#0f0');
+     [['EUR','1 euro'],['USD','1 dolar american'],['GBP','1 liră sterlină'],['CHF','1 franc elvețian'],['MDL','1 leu moldovenesc'],['100HUF','100 de forinți'],['XAU','1 gram de aur']].forEach(([c,n],i)=>{const v=x.data.rates[c],r=6.8+i*1.8;put(r,0,c.replace('100',''),'#0ff');put(r,6,n,'#fff');right(r,40,typeof v==='number'?v.toLocaleString('ro-RO',{minimumFractionDigits:4,maximumFractionDigits:4})+' lei':'-','#ff0')});
+     put(20.4,0,'BNR publică un curs nou în zilele lucrătoare, pe la ora 13.','#fff');
+    }
+    put(21.7,0,'Date: BNR, prin cursbnr.ro','#8cf');
+   }else if(p===400){
+    [['P','pornit / oprit'],['1-9','canal (aici, trei cifre deschid o pagină)'],['+ / -','volum'],['Spațiu','pauză'],['D','înapoi la emisie, după pauză sau alt clip'],['N / B','clipul următor / anterior'],['T','oprire automată'],['E','altă epocă'],['F','ecran complet'],['← / →','pagina de teletext dinainte / de după']].forEach(([a,x],i)=>{put(4.8+i*1.45,0,a,'#0ff');put(4.8+i*1.45,9,x,'#fff')});
+   }
+  }else{put(6,0,'Pagina asta nu se transmite.','#fff');put(7.6,0,'100','#0ff');put(7.6,5,'Înapoi la index','#fff');link(7.6,100)}
+ }
+ [['Index 100',100,'#f55'],['Program 101',101,'#0f0'],['Vremea 200',200,'#ff0'],['Curs 300',300,'#0ff']].forEach(([x,n,c],i)=>{b.fillStyle=c;b.fillRect(i*W/4,23.2*LH,W/4,LH*1.3);b.fillStyle='#000';b.textAlign='center';b.fillText(x,(i+.5)*W/4,23.2*LH+2);link(23.2,n,i*W/4,(i+1)*W/4)});
+ b.textAlign='left';b.textBaseline='alphabetic';
 }
 
 // ---------- Mira de la închiderea emisiei ----------
@@ -489,21 +983,58 @@ function player(k){
  p.y=new YT.Player(d,{width:'100%',height:'100%',...(L.video&&{videoId:L.video}),
   playerVars:{controls:0,disablekb:1,rel:0,playsinline:1,iv_load_policy:3,fs:0,origin:location.origin,...(L.id&&{listType:'playlist',list:L.id})},
   events:{
-   onReady:()=>{if(ytP[k]!==p)return;p.ready=true;syncYT()},
+   onReady:()=>{if(ytP[k]!==p)return;p.ready=true;learn(k);syncYT()},
    onStateChange:e=>{
     if(ytP[k]!==p)return;
-    if(e.data===1){if(ytCur!==k){p.y.pauseVideo();return}ytPaused=false;showTitle();
+    if(e.data===1){if(ytCur!==k){p.y.pauseVideo();return}ytPaused=false;p.errs=0;learn(k);showTitle();
      // dacă browserul a pornit clipul fără sunet, un clic pe ecran îl dă înapoi
      setTimeout(()=>{if(ytCur===k&&vol>0&&p.y.getPlayerState()===1&&p.y.isMuted())$('now').textContent=`CH${ch} · Fără sunet. Apasă pe ecranul televizorului ca să-l pornești.`},1000)}
-    else if(e.data===0&&L.video&&ytCur===k){p.y.seekTo(0);p.y.playVideo()}},
-   onError:()=>{
-    if(ytP[k]!==p)return;let n=0;try{n=(p.y.getPlaylist()||[]).length}catch(e){}
+    else if(e.data===0&&ytCur===k)ended(k)},
+   onError:e=>{
+    if(ytP[k]!==p)return;learn(k);
+    const o=p.order||[],gone=[100,101,150].includes(e.data),id=vidOf(p);
+    if(gone&&id)badId.add(id);
+    p.errs=(p.errs||0)+1;
     // un playlist sare peste clipul blocat; un clip singur sau un playlist privat rămâne cu mesajul
-    if(L.video||!n){p.bad=L.video?'Clipul nu poate fi redat aici. Autorul nu permite sau linkul e greșit.':'Playlistul nu poate fi redat. Verifică să fie public sau nelistat.';if(ytCur===k)$('now').textContent=`CH${ch} · ${p.bad}`}
-    else if(ytCur===k)try{p.y.nextVideo()}catch(e){}}
+    if(L.video||!o.some(i=>!badId.has(i))||p.errs>6){p.bad=L.video?'Clipul nu poate fi redat aici. Autorul nu permite sau linkul e greșit.':'Playlistul nu poate fi redat. Verifică să fie public sau nelistat.';if(ytCur===k)$('now').textContent=`CH${ch} · ${p.bad}`}
+    else if(ytCur===k&&!(live&&gone&&goLive()))step(k,1)}
   }});
  return p;
 }
+const vidOf=p=>{try{return p.y.getVideoData().video_id||p.vid}catch(e){return p.vid}};
+// pornește un clip anume, de la o secundă anume, în playerul canalului k
+function playAt(k,id,sec){
+ const p=ytP[k],y=p.y,s=y.getPlayerState();p.own=true;
+ if(vidOf(p)===id&&s>0&&s<4){if(Math.abs(y.getCurrentTime()-sec)>4)y.seekTo(sec,true);y.playVideo()}
+ else y.loadVideoById({videoId:id,startSeconds:Math.floor(sec)});
+ p.vid=id;
+}
+function goLive(){
+ const s=clock&&ytReady&&at(ytCur);if(!s)return false;
+ playAt(ytCur,s.id,s.off);return true;
+}
+function step(k,d){
+ const p=ytP[k],o=(p.order||[]).filter(i=>!badId.has(i));setLive(false);
+ if(!o.length){d>0?p.y.nextVideo():p.y.previousVideo();return}
+ const i=o.indexOf(vidOf(p));playAt(k,o[i<0?0:(i+d+o.length)%o.length],0);
+}
+// s-a terminat clipul: pe emisie urmează ce zice programul, altfel următorul din listă
+function ended(k){
+ const p=ytP[k],id=vidOf(p);let s=live&&clock?at(k):null;
+ if(s){if(s.id===id&&s.to-Date.now()<20000)s=at(k,s.to+1);playAt(k,s.id,s.off);if(s.id===id){p.y.seekTo(s.off,true);p.y.playVideo()}}
+ else if(CH[k].video){p.y.seekTo(0);p.y.playVideo()}
+ else if(p.own)step(k,1);
+}
+function setLive(v){live=v;liveBtn()}
+function liveBtn(){
+ const k=on&&cur().yt?ch-1:-1,x=$('blive');x.hidden=k<0||!clock;
+ if(k<0)return;x.disabled=live||!at(k);x.textContent=live?'● Pe emisie':'Revino la emisie';
+}
+function back(){if(!on||!cur().yt||!clock||live)return;setLive(true);tune=true;ytPaused=false;burst=performance.now()+300;syncYT()}
+$('blive').addEventListener('click',back);
+$('cchk').checked=clock;$('cchk').addEventListener('change',e=>{clock=e.target.checked;save({clock});if(clock){live=false;back()}liveBtn();if(ytReady&&ytCur>=0)showTitle()});
+$('bprg').addEventListener('click',()=>{if(openText())ttGo(101)});
+function openText(){const k=CH.findIndex(c=>c.draw===drText);if(k<0){$('now').textContent='Teletextul nu mai are canal: pe CH8 ai pus alt clip.';return false}if(!on)power(true);if(!ttOn())setCh(k+1);return true}
 function dropPlayer(k){
  const p=ytP[k];if(!p)return;
  delete ytP[k];if(ytCur===k){ytCur=-1;yt=null;ytReady=false}
@@ -518,11 +1049,12 @@ function syncYT(){
  const k=on&&cur().yt?ch-1:-1;
  $('prevc').disabled=$('nextc').disabled=k<0||!!CH[k].video;
  knobMode();
- if(k<0)$('now').textContent=!on?`Televizorul e oprit. Pornește pe CH${ch} · ${CH[ch-1].name}.`:night?'Emisiunea s-a încheiat. Apasă pe ecran sau schimbă canalul ca să te uiți mai departe.':`CH${ch} · ${CH[ch-1].name}`;
+ if(k<0)$('now').textContent=!on?`Televizorul e oprit. Pornește pe CH${ch} · ${CH[ch-1].name}.`:night?'Emisiunea s-a încheiat. Apasă pe ecran sau schimbă canalul ca să te uiți mai departe.':`CH${ch} · ${CH[ch-1].name}`+(ttOn()?` · pagina ${TT.p} · ${ttName(TT.p)||'nu se transmite'}`:'');
+ liveBtn();
  if(!ytApi){if(k>=0)$('now').textContent='Se încarcă YouTube…';return}
  if(ytCur!==k){
   if(ytReady)try{yt.pauseVideo()}catch(e){}
-  ytCur=k;ytPaused=false;
+  ytCur=k;ytPaused=false;tune=true;live=clock&&!fresh;fresh=false;liveBtn();
   if(k>=0)$('now').textContent='Se caută semnalul…';
  }
  const p=k<0?null:player(k);
@@ -531,17 +1063,21 @@ function syncYT(){
  if(!ytReady)return;
  if(p.bad){$('now').textContent=`CH${ch} · ${p.bad}`;return}
  loud();
- if(!ytPaused)yt.playVideo();
+ if(tune){tune=false;if(live&&!goLive())setLive(false);if(!live)yt.playVideo()}
+ else if(!ytPaused)yt.playVideo();
  // dacă browserul a blocat pornirea automată, un clic pe ecran o reia
- clearTimeout(ytT);ytT=setTimeout(()=>{if(ytCur===k&&ytReady&&!ytPaused&&[-1,5].includes(yt.getPlayerState()))$('now').textContent=`CH${ch} · Apasă pe ecranul televizorului ca să pornească.`},5000);
+ clearTimeout(ytT);ytT=setTimeout(()=>{if(ytCur===k&&ytReady&&!ytPaused&&[-1,5].includes(yt.getPlayerState()))$('now').textContent=`CH${ch} · Pornește imediat, poate după o reclamă. Dacă nu, apasă pe ecranul televizorului.`},5000);
 }
 function showTitle(){
- try{const t=yt.getVideoData().title||'';const i=yt.getPlaylistIndex()+1,n=(yt.getPlaylist()||[]).length;
-  $('now').textContent=CH[ytCur].video?`CH${ch} · ${t}`:`CH${ch} · ${i}/${n} · ${t}`;if(on)osd(false,t)}catch(e){}
+ try{const id=vidOf(ytP[ytCur]),t=(clips[id]&&clips[id][1])||yt.getVideoData().title||'',o=ytP[ytCur].order||[],s=live&&at(ytCur);liveBtn();
+  let x=`CH${ch} · ${t}`;
+  if(s&&s.id===id){const u=at(ytCur,s.to+1);x+=` · până la ${hm(s.to)}`+(u.id!==id?` · urmează ${u.title}`:'')}
+  else if(!CH[ytCur].video)x=`CH${ch} · ${o.indexOf(id)+1}/${o.length} · ${t}`;
+  $('now').textContent=x;if(on)osd(false,t)}catch(e){}
 }
 function clip(d){
  if(!ytReady||ytCur<0||CH[ytCur].video)return;burst=performance.now()+300;ytPaused=false;
- d>0?yt.nextVideo():yt.previousVideo();
+ step(ytCur,d);
 }
 // ------------------------------
 
@@ -578,7 +1114,7 @@ function setVol(v,show=true){
 // pe canalul cu Pong, butonul de volum mișcă paleta
 function knobMode(){
  const g=ponging(),k=$('kvol');
- $('glass').classList.toggle('pong',g);$('kvl').textContent=g?'Paletă':'Volum';k.setAttribute('aria-label',g?'Paletă':'Volum');
+ $('glass').classList.toggle('pong',g);$('glass').classList.toggle('tt',ttOn());$('kvl').textContent=g?'Paletă':'Volum';k.setAttribute('aria-label',g?'Paletă':'Volum');
  if(g)return;
  k.style.setProperty('--r',vol*270-135+'deg');k.setAttribute('aria-valuenow',Math.round(vol*100));
 }
@@ -616,7 +1152,7 @@ knob($('kvol'),dy=>ponging()?movePad(-dy*3):setVol(vol+dy/160),(d,click)=>{if(!c
 function togglePause(){
  if(night){endNight();syncYT();osd();return}
  if(ponging()){pongKey();return}
- if(CH[ch-1].yt&&ytReady&&ytCur>=0){if(yt.getPlayerState()===1&&vol>0&&yt.isMuted()){loud();showTitle()}else if(yt.getPlayerState()===1){ytPaused=true;yt.pauseVideo()}else{ytPaused=false;yt.playVideo()}}
+ if(CH[ch-1].yt&&ytReady&&ytCur>=0){if(yt.getPlayerState()===1&&vol>0&&yt.isMuted()){loud();showTitle()}else if(yt.getPlayerState()===1){ytPaused=true;yt.pauseVideo();setLive(false)}else{ytPaused=false;yt.playVideo()}}
 }
 
 function dial(id,labels,ang){const d=$(id).parentElement;labels.forEach((t,i)=>{const s=document.createElement('span');s.className='tk';s.textContent=t;s.style.setProperty('--a',ang(i)+'deg');d.append(s)})}
@@ -637,7 +1173,9 @@ $('glass').addEventListener('pointerdown',e=>{gy=e.clientY;gmv=false;if(ponging(
 $('glass').addEventListener('pointermove',e=>{
  if(e.buttons&&Math.abs(e.clientY-gy)>8)gmv=true;
  if(!ponging())return;const q=$('glass').getBoundingClientRect();movePad((e.clientY-q.top)/q.height*H-pg.me)});
-$('glass').addEventListener('click',()=>{if(!on){power(true);return}if(ponging()&&gmv)return;togglePause()});
+const ttHit=e=>{const q=$('glass').getBoundingClientRect(),x=(e.clientX-q.left)/q.width*W,y=(e.clientY-q.top)/q.height*H;return TT.links.find(l=>x>=l.x0&&x<l.x1&&y>=l.y0&&y<l.y1)};
+$('glass').addEventListener('pointermove',e=>{if(ttOn())$('glass').classList.toggle('lnk',!!ttHit(e))});
+$('glass').addEventListener('click',e=>{if(!on){power(true);return}if(ttOn()){const l=ttHit(e);if(l)ttGo(l.p);return}if(ponging()&&gmv)return;togglePause()});
 // după un clic cu mouse-ul butonul nu rămâne selectat, ca Spațiu să ajungă la televizor
 $('wrap').addEventListener('click',e=>{const x=e.target.closest('button');if(x&&e.detail>0)x.blur()});
 
@@ -681,7 +1219,10 @@ function stopHymn(){
  out.gain.setTargetAtTime(0,ac.currentTime,.05);setTimeout(()=>{os.forEach(o=>{try{o.stop()}catch(e){}});out.disconnect()},400);
 }
 
+let beat=Date.now();
 setInterval(()=>{
+ // după ce calculatorul a dormit, canalul sare la ce se transmite acum
+ const gap=Date.now()-beat;beat=Date.now();if(gap>150000&&on&&live&&ytCur>=0&&!ytPaused)goLive();
  const n=isNight();
  if(!n)nightSeen=false;
  if(n&&!wasNight&&on&&nightOn&&!night)signOff();
@@ -724,6 +1265,7 @@ function listChs(){
   t.textContent=`CH${n} · ${custom[n].name}`;x.type='button';x.textContent=`Revino la ${FACTORY[n-1].name}`;
   x.addEventListener('click',()=>{delete custom[n];retune(+n);say(`CH${n} e din nou ${FACTORY[n-1].name}.`)});
   li.append(t,x);return li}));
+ $('bshare').hidden=!Object.keys(custom).length;
  nameChs();
 }
 function retune(n){
@@ -737,10 +1279,122 @@ $('eform').addEventListener('submit',e=>{
  if(!p){say('Linkul nu e al unui clip sau playlist de YouTube. Copiază-l din bara de adrese sau din butonul Distribuie.',true);$('eurl').focus();return}
  const n=+$('ech').value,all=p.l&&(!p.v||$('eall').checked),name=$('enam').value.trim().toUpperCase()||(all?'PLAYLISTUL MEU':'CLIPUL MEU');
  custom[n]=all?{name,id:p.l}:{name,video:p.v};
- retune(n);if(!on)power(true);setCh(n);
+ fresh=true;retune(n);setCh(n);if(!on)power(true);fresh=false;
  $('eurl').value=$('enam').value='';$('eallw').hidden=true;$('eall').checked=true;
  say(`${name} e pe CH${n}. Rămâne acolo și data viitoare, în acest browser.`);
 });
+
+// ---------- Fereastra cu cod QR ----------
+// de pe calculator (localhost) telefonul nu ajunge la pagină, așa că linkurile duc la varianta publicată
+const PUBLIC=/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname)?'https://valhok99.github.io/retro-tv/':location.origin+location.pathname;
+let dlgOf='';
+function qr(txt){
+ const s=$('dqr');s.setAttribute('hidden','');s.replaceChildren();
+ return lib('qr').then(()=>{const q=qrcode(0,'M');q.addData(txt);q.make();const n=q.getModuleCount(),p=document.createElementNS('http://www.w3.org/2000/svg','path');let d='';
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+4} ${y+4}h1v1h-1z`;
+  p.setAttribute('d',d);s.setAttribute('viewBox',`0 0 ${n+8} ${n+8}`);s.setAttribute('shape-rendering','crispEdges');s.replaceChildren(p);s.removeAttribute('hidden')});
+}
+function ask(of,title,text,small,url,b1,b2){
+ dlgOf=of;$('dtt').textContent=title;$('dtx').textContent=text;$('dsm').textContent=small;$('dst').textContent='';
+ for(const [x,a] of [[$('da1'),b1],[$('da2'),b2]]){x.hidden=!a;if(a){x.textContent=a[0];x.onclick=a[1]}}
+ if(!$('dlg').open)$('dlg').showModal();
+ qr(url).catch(()=>{if(dlgOf===of)$('dst').textContent='Codul QR nu s-a putut încărca. Folosește linkul.'});
+}
+$('dcl').addEventListener('click',()=>$('dlg').close());
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+$('dlg').addEventListener('close',()=>{dlgOf=''});
+const copy=(t,m)=>(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$('dst').textContent=m},()=>{$('dst').textContent=t});
+
+// ---------- Canalele printr-un link ----------
+const shareUrl=()=>PUBLIC+'#canale='+Object.entries(custom).map(([n,c])=>n+(c.video?'v'+c.video:'l'+c.id)+'~'+encodeURIComponent(c.name).replace(/~/g,'%7E')).join(';');
+function readShare(h){
+ const o={};
+ for(const m of (h.split('#canale=')[1]||'').split(';')){
+  const x=/^([1-9])([vl])([\w-]+)(?:~(.*))?$/.exec(m);if(!x||+x[1]>N||!(x[2]==='v'?okV:okL)(x[3]))continue;
+  let name='';try{name=decodeURIComponent(x[4]||'')}catch(e){}
+  o[x[1]]={name:name.trim().slice(0,24)||'CANAL PRIMIT',...(x[2]==='v'?{video:x[3]}:{id:x[3]})};
+ }
+ return o;
+}
+$('bshare').addEventListener('click',()=>{
+ const u=shareUrl(),n=Object.keys(custom).length;
+ ask('share','Canalele tale',`Cine deschide linkul sau scanează codul poate pune pe televizorul lui ${n===1?'canalul pus':`cele ${n} canale puse`} de tine.`,'Linkul conține doar numele canalelor și clipurile de YouTube. Dacă schimbi canalele, fă alt link.',u,
+  ['Copiază linkul',()=>copy(u,'Link copiat.')],navigator.share&&['Trimite',()=>navigator.share({title:'Televizorul retro',url:u}).catch(()=>{})]);
+});
+if(location.hash.startsWith('#canale=')){
+ const got=readShare(location.hash),same=(a,c)=>a&&a.name===c.name&&a.video===c.video&&a.id===c.id;
+ history.replaceState(null,'',location.pathname+location.search);
+ const news=Object.entries(got).filter(([n,c])=>!same(custom[n],c));
+ $('imp').hidden=false;
+ if(news.length)$('impl').replaceChildren(...news.map(([n,c])=>{const li=document.createElement('li');li.textContent=`CH${n} · ${c.name}`+(custom[n]?` (în loc de ${custom[n].name})`:'');return li}));
+ else{$('imp').querySelector('strong').textContent=Object.keys(got).length?'Canalele din link sunt deja pe televizorul tău.':'Linkul cu canale e greșit sau incomplet.';$('imp').querySelector('p').remove();$('impy').remove();$('impn').textContent='Bine'}
+ $('impn').addEventListener('click',()=>{$('imp').hidden=true});
+ $('impy')?.addEventListener('click',()=>{for(const [n,c] of news){custom[n]=c;retune(+n)}$('imp').hidden=true;if(!on)power(true);setCh(+news[0][0])});
+}
+
+// ---------- Telecomanda de pe telefon ----------
+// telefonul și televizorul se găsesc prin serverul gratuit PeerJS, apoi comenzile merg direct între ele
+let peer=null,rcT=0,holdT=0,sent='',sentAt=0;const cons=new Set();
+const rcSay=t=>{if(dlgOf==='rc')$('dst').textContent=t};
+const rcCount=()=>rcSay(cons.size?(cons.size===1?'Telefon conectat':`${cons.size} telefoane conectate`):'Aștept telefonul…');
+function rcStart(){
+ clearTimeout(rcT);if(peer||!mem.rc)return;rcSay('Se pregătește legătura…');
+ const id=mem.rc,again=ms=>{clearTimeout(rcT);rcT=setTimeout(rcStart,ms)};
+ lib('peer').then(()=>{
+  if(peer||mem.rc!==id)return;const p=peer=new Peer(id);
+  p.on('open',()=>{if(p===peer)rcCount()});
+  p.on('connection',c=>{
+   if(cons.size>=6){c.on('open',()=>c.close());return}
+   c.on('open',()=>{if(p!==peer){c.close();return}cons.add(c);sent='';rcCount()});
+   c.on('data',m=>{if(cons.has(c))rcCmd(m)});
+   const bye=()=>{cons.delete(c);rcCount()};c.on('close',bye);c.on('error',bye)});
+  p.on('disconnected',()=>setTimeout(()=>{if(p===peer&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch(e){}},3000));
+  p.on('error',e=>{
+   if(p!==peer)return;
+   if(e.type==='unavailable-id')rcSay('Televizorul e deschis și în altă filă. Mai încerc.');
+   else if(e.type==='browser-incompatible')rcSay('Browserul acesta nu știe să se lege cu telefonul.');
+   else rcSay('Nu ajung la serverul de legătură. Mai încerc.');
+   if(cons.size&&!p.destroyed)return;
+   peer=null;cons.clear();p.destroy();again(8000)});
+ }).catch(()=>{rcSay('Telecomanda nu s-a putut încărca. Mai încerc.');again(10000)});
+}
+function rcStop(){save({rc:undefined});clearTimeout(rcT);const p=peer;peer=null;cons.clear();if(p)p.destroy()}
+function rcCmd(m){
+ if(!m||typeof m!=='object')return;const d=m.d>0?1:-1;
+ switch(m.c){
+  case'power':power();break;
+  case'digit':if(Number.isInteger(m.n)&&m.n>=0&&m.n<=9)digit(m.n);break;
+  case'ch':if(!on)power(true);else setCh(ch+d);break;
+  case'vol':if(on)setVol(vol+d*.04);break;
+  case'hold':if(ponging()){held.delete('w');held.delete('s');held.add(d>0?'s':'w');clearTimeout(holdT);holdT=setTimeout(()=>{held.delete('w');held.delete('s')},260)}break;
+  case'play':if(on)togglePause();break;
+  case'clip':if(on)clip(d);break;
+  case'page':if(ttOn())ttStep(d);break;
+  case'live':back();break;
+  case'tt':openText();break;
+  case'nap':nextNap();break;
+  case'era':pickEra(ERAS[(ERAS.indexOf(era)+1)%ERAS.length]);break;
+ }
+ setTimeout(rcPush,30);
+}
+function rcPush(){
+ if(!cons.size)return;
+ const s={on,ch,name:CH[ch-1].name,now:$('now').textContent,night,pong:!!ponging(),tt:ttOn(),rec:on&&cur().yt&&clock&&!live&&!!at(ch-1)},j=JSON.stringify(s),t=Date.now();
+ if(j===sent&&t-sentAt<2500)return;
+ const o=j===sent?{ping:1}:s;sent=j;sentAt=t;for(const c of cons)if(c.open)try{c.send(o)}catch(e){}
+}
+setInterval(rcPush,300);
+$('brc').addEventListener('click',()=>{
+ audio();try{ac&&ac.resume()}catch(e){}
+ // Safari dă voie sunetului doar după un clic: pornim o clipă fiecare player acum, ca telefonul să poată schimba canalul
+ if(/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent))ytP.forEach((p,k)=>{if(p.ready&&k!==ytCur&&!p.primed){p.primed=true;try{p.y.setVolume(0);p.y.playVideo()}catch(e){}}});
+ if(!mem.rc)save({rc:'retrotv-'+[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('')});
+ const u=PUBLIC+'#telecomanda='+mem.rc;
+ ask('rc','Telecomandă pe telefon','Scanează codul cu camera telefonului și lasă pagina asta deschisă.','Telefonul găsește televizorul prin serviciul gratuit PeerJS, fără cont. Cine are linkul poate schimba canalele, până apeși „Deconectează”.',u,
+  ['Copiază linkul',()=>copy(u,'Link copiat.')],['Deconectează',()=>{rcStop();$('dlg').close()}]);
+ if(peer&&peer.open)rcCount();else rcStart();
+});
+if(typeof mem.rc==='string'&&/^retrotv-[0-9a-f]{32}$/.test(mem.rc))rcStart();else delete mem.rc;
 
 // ---------- Zoom și ecran complet ----------
 const ZOOMS=[.5,.6,.7,.8,.9,1,1.1,1.25,1.5,1.75,2],root=document.documentElement,pageEl=document.querySelector('main');
@@ -780,13 +1434,15 @@ document.addEventListener('fullscreenchange',syncFull);document.addEventListener
 addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));
 addEventListener('blur',()=>held.clear());
 addEventListener('keydown',e=>{
- if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey||$('dlg').open)return;
  const k=e.key.toLowerCase();
  if(ponging()&&['arrowup','arrowdown','w','s'].includes(k)){e.preventDefault();held.add(k);return}
  if(k==='p')power();
  else if(k==='t'&&!e.repeat)nextNap();
  else if(k==='e'&&!e.repeat)pickEra(ERAS[(ERAS.indexOf(era)+1)%ERAS.length]);
- else if(/^[1-9]$/.test(k)&&+k<=N){if(!on)power(true);setCh(+k)}
+ else if(/^\d$/.test(k))digit(+k);
+ else if(ttOn()&&(k==='arrowleft'||k==='arrowright')){e.preventDefault();ttStep(k==='arrowright'?1:-1)}
+ else if(k==='d'&&!e.repeat)back();
  else if(k==='f'&&!e.repeat)toggleFull();
  else if(e.key==='ArrowUp'){e.preventDefault();setCh(ch+1)}
  else if(e.key==='ArrowDown'){e.preventDefault();setCh(ch-1)}

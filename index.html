@@ -1066,7 +1066,7 @@ function syncYT(){
  if(tune){tune=false;if(live&&!goLive())setLive(false);if(!live)yt.playVideo()}
  else if(!ytPaused)yt.playVideo();
  // dacă browserul a blocat pornirea automată, un clic pe ecran o reia
- clearTimeout(ytT);ytT=setTimeout(()=>{if(ytCur===k&&ytReady&&!ytPaused&&[-1,5].includes(yt.getPlayerState()))$('now').textContent=`CH${ch} · Apasă pe ecranul televizorului ca să pornească.`},5000);
+ clearTimeout(ytT);ytT=setTimeout(()=>{if(ytCur===k&&ytReady&&!ytPaused&&[-1,5].includes(yt.getPlayerState()))$('now').textContent=`CH${ch} · Pornește imediat, poate după o reclamă. Dacă nu, apasă pe ecranul televizorului.`},5000);
 }
 function showTitle(){
  try{const id=vidOf(ytP[ytCur]),t=(clips[id]&&clips[id][1])||yt.getVideoData().title||'',o=ytP[ytCur].order||[],s=live&&at(ytCur);liveBtn();
